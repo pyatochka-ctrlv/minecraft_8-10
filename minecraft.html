@@ -2758,59 +2758,97 @@ function createCuteAgentMesh() {
   return g;
 }
 
+let MOB_MATS = null; // текстури мобів створюються один раз і спільні для всіх копій
+function getMobMats() {
+  if (MOB_MATS) return MOB_MATS;
+  const eye = (ctx, x, y, iris, pupil) => { ctx.fillStyle = iris; ctx.fillRect(x, y, 2, 2); mcPx(ctx, x + (x < 8 ? 1 : 0), y + 1, pupil); mcPx(ctx, x + (x < 8 ? 0 : 1), y, '#FFFFFF'); };
+  // Песик
+  const furPal = ['#E9E7E2', '#DEDBD4', '#F2F0EB', '#D8D4CC'];
+  const fur = (seed) => ctx => { const r = mcRand(seed); mcNoise(ctx, r, furPal, 0, 0, 16, 16); for (let i = 0; i < 6; i++) mcPx(ctx, Math.floor(r() * 16), Math.floor(r() * 16), '#C9C4BA'); };
+  const dogFur = mcTexMat(fur(91));
+  const dogFace = mcTexMat(ctx => { fur(92)(ctx); eye(ctx, 3, 6, '#2A2A2A', '#111111'); eye(ctx, 11, 6, '#2A2A2A', '#111111'); ctx.fillStyle = '#C9C4BA'; ctx.fillRect(3, 4, 3, 1); ctx.fillRect(10, 4, 3, 1); });
+  const snoutPal = ['#CFC9BE', '#C6C0B4', '#D6D0C6'];
+  const dogSnout = mcTexMat(ctx => mcNoise(ctx, mcRand(93), snoutPal, 0, 0, 16, 16));
+  const dogNose = mcTexMat(ctx => { mcNoise(ctx, mcRand(94), snoutPal, 0, 0, 16, 16); ctx.fillStyle = '#2B2622'; ctx.fillRect(4, 2, 8, 5); mcPx(ctx, 5, 3, '#5A524B'); ctx.fillStyle = '#8E857A'; ctx.fillRect(7, 7, 2, 4); ctx.fillRect(4, 11, 8, 1); });
+  const dogEar = mcTexMat(ctx => mcNoise(ctx, mcRand(95), ['#BDB6AA', '#B3AC9F', '#C6BFB3'], 0, 0, 16, 16));
+  const collar = mcTexMat(ctx => { mcNoise(ctx, mcRand(96), ['#C8302C', '#BB2A26', '#D23A33'], 0, 0, 16, 16); ctx.fillStyle = '#8E1E1B'; ctx.fillRect(0, 0, 16, 2); ctx.fillRect(0, 14, 16, 2); });
+  const collarTag = mcTexMat(ctx => { mcNoise(ctx, mcRand(96), ['#C8302C', '#BB2A26', '#D23A33'], 0, 0, 16, 16); ctx.fillStyle = '#8E1E1B'; ctx.fillRect(0, 0, 16, 2); ctx.fillRect(0, 14, 16, 2); ctx.fillStyle = '#E8B923'; ctx.fillRect(6, 5, 4, 6); mcPx(ctx, 6, 5, '#FFE27A'); });
+  const dogLeg = mcTexMat(ctx => { fur(97)(ctx); ctx.fillStyle = '#C9C4BA'; ctx.fillRect(0, 13, 16, 3); });
+  // Котик
+  const tabbyPal = ['#F0A040', '#E8973A', '#F5AA4C', '#EC9C3E'];
+  const tabby = (seed) => ctx => { mcNoise(ctx, mcRand(seed), tabbyPal, 0, 0, 16, 16); ctx.fillStyle = '#C46F1E'; [2, 7, 12].forEach(x => ctx.fillRect(x, 0, 2, 16)); };
+  const tabbyRows = (seed) => ctx => { mcNoise(ctx, mcRand(seed), tabbyPal, 0, 0, 16, 16); ctx.fillStyle = '#C46F1E'; [1, 6, 11].forEach(y => ctx.fillRect(0, y, 16, 2)); };
+  const catBody = mcTexMat(tabby(101));
+  const catHead = mcTexMat(tabbyRows(102));
+  const catFace = mcTexMat(ctx => {
+    mcNoise(ctx, mcRand(103), tabbyPal, 0, 0, 16, 16);
+    ctx.fillStyle = '#C46F1E'; ctx.fillRect(6, 0, 1, 3); ctx.fillRect(9, 0, 1, 3);
+    ctx.fillStyle = '#FBE7C2'; ctx.fillRect(4, 9, 8, 5);
+    eye(ctx, 3, 5, '#3DBB4E', '#14301A'); eye(ctx, 11, 5, '#3DBB4E', '#14301A');
+    ctx.fillStyle = '#E58A9A'; ctx.fillRect(7, 9, 2, 1);
+    ctx.fillStyle = '#B56A4A'; ctx.fillRect(7, 11, 2, 1);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(1, 10, 3, 1); ctx.fillRect(12, 10, 3, 1); ctx.fillRect(1, 12, 3, 1); ctx.fillRect(12, 12, 3, 1);
+  });
+  const catEar = mcTexMat(ctx => mcNoise(ctx, mcRand(104), tabbyPal, 0, 0, 16, 16));
+  const catEarIn = mcTexMat(ctx => { mcNoise(ctx, mcRand(105), tabbyPal, 0, 0, 16, 16); ctx.fillStyle = '#E8A0A8'; ctx.fillRect(4, 4, 8, 12); });
+  const catTail = mcTexMat(ctx => { tabbyRows(106)(ctx); ctx.fillStyle = '#FBE7C2'; ctx.fillRect(0, 0, 16, 3); });
+  const catLeg = mcTexMat(ctx => { mcNoise(ctx, mcRand(107), tabbyPal, 0, 0, 16, 16); ctx.fillStyle = '#FBE7C2'; ctx.fillRect(0, 11, 16, 5); });
+  // Вівця
+  const woolPal = ['#EDEDED', '#E3E3E3', '#F7F7F7', '#DADADA'];
+  const wool = (seed) => ctx => {
+    const r = mcRand(seed); mcNoise(ctx, r, woolPal, 0, 0, 16, 16);
+    for (let i = 0; i < 14; i++) { const x = Math.floor(r() * 15), y = Math.floor(r() * 15); mcPx(ctx, x, y, '#FFFFFF'); mcPx(ctx, x + 1, y + 1, '#CFCFCF'); }
+  };
+  const skinPal = ['#D9C2A6', '#CFB79A', '#E0CAAF'];
+  const sheepWool = mcTexMat(wool(111));
+  const sheepFace = mcTexMat(ctx => {
+    mcNoise(ctx, mcRand(112), skinPal, 0, 0, 16, 16); wool(113)(ctx);
+    mcNoise(ctx, mcRand(114), skinPal, 2, 4, 12, 12);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(3, 7, 3, 2); ctx.fillRect(10, 7, 3, 2);
+    ctx.fillStyle = '#1E1E1E'; ctx.fillRect(4, 7, 1, 2); ctx.fillRect(11, 7, 1, 2);
+    ctx.fillStyle = '#E3A3A0'; ctx.fillRect(6, 11, 4, 2);
+    ctx.fillStyle = '#B98C7A'; ctx.fillRect(7, 13, 2, 1);
+  });
+  const sheepHeadSide = mcTexMat(ctx => { wool(115)(ctx); mcNoise(ctx, mcRand(116), skinPal, 0, 6, 16, 10); });
+  const sheepLeg = mcTexMat(ctx => { wool(117)(ctx); mcNoise(ctx, mcRand(118), skinPal, 0, 6, 16, 10); ctx.fillStyle = '#5A4A3A'; ctx.fillRect(0, 13, 16, 3); });
+  MOB_MATS = {
+    dogFur, dogEar, dogLeg,
+    dogHead: [dogFur, dogFur, dogFur, dogFur, dogFur, dogFace],
+    dogSnout: [dogSnout, dogSnout, dogSnout, dogSnout, dogSnout, dogNose],
+    collar: [collar, collar, collar, collar, collar, collarTag],
+    catBody, catLeg, catTail,
+    catHead: [catHead, catHead, catHead, catHead, catHead, catFace],
+    catEar: [catEar, catEar, catEar, catEar, catEar, catEarIn],
+    sheepWool, sheepLeg,
+    sheepHead: [sheepHeadSide, sheepHeadSide, sheepWool, sheepHeadSide, sheepHeadSide, sheepFace]
+  };
+  return MOB_MATS;
+}
+
 function spawnFriendlyMob(kind, x, z) {
   const g = new THREE.Group();
+  const M = getMobMats();
+  const box = (w, h, d, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(px, py, pz); g.add(m); return m; };
   if (kind === 'dog') {
-    const fur = new THREE.MeshLambertMaterial({ color: 0xE5E7EB });
-    const collar = new THREE.MeshLambertMaterial({ color: 0xEF4444 });
-    const dark = new THREE.MeshLambertMaterial({ color: 0x1F2937 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.78), fur);
-    body.position.y = 0.52;
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.14), collar);
-    col.position.set(0, 0.56, -0.34);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.4), fur);
-    head.position.set(0, 0.66, -0.52);
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.2), new THREE.MeshLambertMaterial({ color: 0xCBD5E1 }));
-    snout.position.set(0, 0.58, -0.78);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.35), fur);
-    tail.position.set(0, 0.62, 0.5); tail.rotation.x = 0.5;
-    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), dark); e1.position.set(-0.12, 0.72, -0.73);
-    const e2 = e1.clone(); e2.position.x = 0.12;
-    g.add(body, col, head, snout, tail, e1, e2);
-    [[-0.14,-0.26],[0.14,-0.26],[-0.14,0.26],[0.14,0.26]].forEach(([lx,lz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.14), fur);
-      leg.position.set(lx, 0.16, lz); g.add(leg);
-    });
+    box(0.46, 0.42, 0.78, M.dogFur, 0, 0.52, 0);
+    box(0.48, 0.14, 0.14, M.collar, 0, 0.56, -0.34);
+    box(0.42, 0.38, 0.4, M.dogHead, 0, 0.66, -0.52);
+    box(0.22, 0.18, 0.2, M.dogSnout, 0, 0.58, -0.78);
+    box(0.1, 0.14, 0.06, M.dogEar, -0.15, 0.91, -0.5);
+    box(0.1, 0.14, 0.06, M.dogEar, 0.15, 0.91, -0.5);
+    box(0.12, 0.12, 0.35, M.dogFur, 0, 0.62, 0.5).rotation.x = 0.5;
+    [[-0.14,-0.26],[0.14,-0.26],[-0.14,0.26],[0.14,0.26]].forEach(([lx,lz]) => box(0.14, 0.32, 0.14, M.dogLeg, lx, 0.16, lz));
   } else if (kind === 'cat') {
-    const orange = new THREE.MeshLambertMaterial({ color: 0xFB923C });
-    const cream = new THREE.MeshLambertMaterial({ color: 0xFEF3C7 });
-    const green = new THREE.MeshBasicMaterial({ color: 0x22C55E });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.72), orange);
-    body.position.y = 0.42;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.32), orange);
-    head.position.set(0, 0.52, -0.46);
-    const earL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.08), cream); earL.position.set(-0.11, 0.71, -0.44);
-    const earR = earL.clone(); earR.position.x = 0.11;
-    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.04), green); e1.position.set(-0.09, 0.54, -0.63);
-    const e2 = e1.clone(); e2.position.x = 0.09;
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), orange); tail.position.set(0, 0.62, 0.36); tail.rotation.x = -0.35;
-    g.add(body, head, earL, earR, e1, e2, tail);
-    [[-0.11,-0.24],[0.11,-0.24],[-0.11,0.24],[0.11,0.24]].forEach(([lx,lz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.1), cream);
-      leg.position.set(lx, 0.14, lz); g.add(leg);
-    });
+    box(0.36, 0.32, 0.72, M.catBody, 0, 0.42, 0);
+    box(0.34, 0.3, 0.32, M.catHead, 0, 0.52, -0.46);
+    box(0.08, 0.1, 0.08, M.catEar, -0.11, 0.71, -0.44);
+    box(0.08, 0.1, 0.08, M.catEar, 0.11, 0.71, -0.44);
+    box(0.08, 0.36, 0.08, M.catTail, 0, 0.62, 0.36).rotation.x = -0.35;
+    [[-0.11,-0.24],[0.11,-0.24],[-0.11,0.24],[0.11,0.24]].forEach(([lx,lz]) => box(0.1, 0.28, 0.1, M.catLeg, lx, 0.14, lz));
   } else {
-    const wool = new THREE.MeshLambertMaterial({ color: 0xF8FAFC });
-    const face = new THREE.MeshLambertMaterial({ color: 0xD6C4B0 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.96), wool);
-    body.position.y = 0.68;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.46), face);
-    head.position.set(0, 0.84, -0.62);
-    g.add(body, head);
-    [[-0.22,-0.3],[0.22,-0.3],[-0.22,0.3],[0.22,0.3]].forEach(([lx,lz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.38, 0.16), face);
-      leg.position.set(lx, 0.19, lz); g.add(leg);
-    });
+    box(0.68, 0.62, 0.96, M.sheepWool, 0, 0.68, 0);
+    box(0.42, 0.42, 0.46, M.sheepHead, 0, 0.84, -0.62);
+    [[-0.22,-0.3],[0.22,-0.3],[-0.22,0.3],[0.22,0.3]].forEach(([lx,lz]) => box(0.16, 0.38, 0.16, M.sheepLeg, lx, 0.19, lz));
   }
   mcShade(g);
   g.position.set(x, 0, z);
