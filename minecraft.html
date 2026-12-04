@@ -613,9 +613,9 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 
       <!-- On-screen Fly Controls -->
       <div class="mc-flypad" id="mcFlypad" style="display:none">
-        <button class="fly-btn fly-alt" id="btnFlyUp" data-key="up" style="display:none">⬆️<span>Вище</span></button>
+        <button class="fly-btn fly-alt" id="btnFlyUp" data-key="up" style="visibility:hidden">⬆️<span>Вище</span></button>
         <button class="fly-btn" id="btnFlyToggle" onclick="toggleFlyMode()">✈️<span>Політ</span></button>
-        <button class="fly-btn fly-alt" id="btnFlyDown" data-key="down" style="display:none">⬇️<span>Нижче</span></button>
+        <button class="fly-btn fly-alt" id="btnFlyDown" data-key="down" style="visibility:hidden">⬇️<span>Нижче</span></button>
       </div>
 
       <!-- INVENTORY MODAL -->
@@ -806,6 +806,11 @@ function initMikPeer() {
       } else if (data.type === 'posSync' && data.player) {
         player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
         player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+        if (typeof data.player.flying === 'boolean') {
+          player.flying = data.player.flying;
+          player.vy = 0;
+          syncFlyButtons();
+        }
       }
     });
 
@@ -1018,11 +1023,7 @@ function restoreLocalState() {
     }
     if (data.worldStarted) {
       enterWorldView(false);
-      if (player.flying) {
-        document.getElementById('btnFlyToggle').classList.add('active');
-        document.getElementById('btnFlyUp').style.display = 'flex';
-        document.getElementById('btnFlyDown').style.display = 'flex';
-      }
+      syncFlyButtons();
       showToast('💾 Відновлено твій збережений світ і код!');
     }
   } catch (e) {}
@@ -1314,6 +1315,7 @@ function toggleInventory(forceState) {
   const ov = document.getElementById('invModal');
   const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
   ov.classList.toggle('on', open);
+  if (!open) blurInside(ov);
   if (open) toggleChat(false);
 }
 
@@ -1899,6 +1901,7 @@ function toggleCodeBuilder(forceState, fromRemote) {
   const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
   ov.classList.toggle('on', open);
   btn.classList.toggle('active', open);
+  if (!open) blurInside(ov);
   if (open) { toggleChat(false); toggleInventory(false); }
   if (!fromRemote) syncCodeToMik();
 }
@@ -1920,6 +1923,7 @@ function toggleChat(forceState) {
   const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
   ov.classList.toggle('on', open);
   btn.classList.toggle('active', open);
+  if (!open) blurInside(ov);
   if (open) {
     toggleInventory(false);
     renderChatHints();
@@ -2112,12 +2116,27 @@ let friendlyMobs = [];
 const player = { x: 5.5, y: 0, z: 13.5, yaw: 0, pitch: -0.05, flying: false, vy: 0 };
 const agent = { x: 0, y: 0, z: 0, yaw: 0, heldItem: 'daisy', spawned: false };
 const keys = { fwd: false, back: false, left: false, right: false, up: false, down: false };
+// Короткий «поштовх» для тапів по Пробілу/Shift/Вище/Нижче: навіть миттєвий тап
+// піднімає/опускає щонайменше на FLY_PULSE_BLOCKS (≈8 кадрів руху), незалежно від FPS
+const FLY_PULSE_BLOCKS = 1.2;
+const flyPulse = { up: 0, down: 0 };
+function startFlyPulse(dir) {
+  flyPulse[dir] = FLY_PULSE_BLOCKS;
+  flyPulse[dir === 'up' ? 'down' : 'up'] = 0;
+}
 
 function resetKeys() {
   keys.fwd = keys.back = keys.left = keys.right = keys.up = keys.down = false;
+  flyPulse.up = flyPulse.down = 0;
   document.querySelectorAll('.pressed').forEach(el => el.classList.remove('pressed'));
 }
 window.addEventListener('blur', resetKeys);
+document.addEventListener('visibilitychange', () => { if (document.hidden) resetKeys(); });
+
+function blurInside(el) {
+  const ae = document.activeElement;
+  if (ae && ae !== document.body && el && el.contains(ae) && ae.blur) ae.blur();
+}
 
 function makePixelTexture(drawFn) {
   const c = document.createElement('canvas');
@@ -2478,6 +2497,41 @@ function isBlockedAt(nx, ny, nz) {
   return false;
 }
 
+const PLAYER_HEIGHT = 1.8; // камера на 1.65 + запас, щоб не бачити крізь стелю
+function playerFootprintCells(nx, nz) {
+  const r = 0.28;
+  const cells = [];
+  for (const [px, pz] of [[nx - r, nz - r], [nx + r, nz - r], [nx - r, nz + r], [nx + r, nz + r]]) {
+    const bx = Math.round(px), bz = Math.round(pz);
+    if (!cells.some(c => c[0] === bx && c[1] === bz)) cells.push([bx, bz]);
+  }
+  return cells;
+}
+function isSolidCell(bx, by, bz) {
+  const b = worldBlocks.get(`${bx},${by},${bz}`);
+  return !!(b && b.solid && !b.open);
+}
+// Висота «підлоги» під гравцем: верх найвищого твердого блоку, що не вище за ноги (або земля 0)
+function getFloorY(nx, ny, nz) {
+  const cells = playerFootprintCells(nx, nz);
+  for (let by = Math.floor(ny + 0.05) - 1; by >= 0; by--) {
+    for (const [bx, bz] of cells) {
+      if (isSolidCell(bx, by, bz)) return by + 1;
+    }
+  }
+  return 0;
+}
+// Найвища висота ніг, на яку можна піднятися, не впираючись головою в блок
+function getCeilY(nx, ny, nz) {
+  const cells = playerFootprintCells(nx, nz);
+  for (let by = Math.max(0, Math.ceil(ny + PLAYER_HEIGHT - 0.05)); by <= 25; by++) {
+    for (const [bx, bz] of cells) {
+      if (isSolidCell(bx, by, bz)) return by - PLAYER_HEIGHT;
+    }
+  }
+  return Infinity;
+}
+
 function init3DWorld() {
   buildMinecraftMaterials();
   const container = document.getElementById('threeContainer');
@@ -2537,7 +2591,13 @@ function init3DWorld() {
   let looking = false, lx = 0, ly = 0, downX = 0, downY = 0;
   const raycaster = new THREE.Raycaster();
 
+  // Кнопки D-pad / польоту / хотбару не повинні запускати обертання камери
+  ['mcDpad', 'mcFlypad', 'mcHotbar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('pointerdown', (e) => e.stopPropagation());
+  });
   container.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('button, .hb-slot, .mc-dpad, .mc-flypad, .mc-hotbar')) return;
     looking = true; lx = downX = e.clientX; ly = downY = e.clientY;
     container.setPointerCapture(e.pointerId);
   });
@@ -2571,7 +2631,11 @@ function init3DWorld() {
   // Keyboard Controls (PC)
   let lastSpaceTime = 0;
   window.addEventListener('keydown', (e) => {
-    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA')) {
+      if (ae.offsetParent !== null) return; // поле видиме — клавіші для нього
+      ae.blur(); // Safari: фокус застряг у схованому полі
+    }
     if (document.getElementById('codeOverlay').classList.contains('on')) return;
     if (e.code === 'KeyE' && !e.repeat) {
       e.preventDefault();
@@ -2584,7 +2648,10 @@ function init3DWorld() {
     if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.back = true;
     if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = true;
     if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = true;
-    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.down = true;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+      keys.down = true;
+      if (!e.repeat && player.flying) startFlyPulse('down');
+    }
     if (e.code === 'Space') {
       e.preventDefault();
       if (e.repeat) {
@@ -2592,12 +2659,16 @@ function init3DWorld() {
         return;
       }
       const now = Date.now();
-      if (now - lastSpaceTime < 340) {
+      if (player.flying) {
+        // Під час польоту кожне натискання лише піднімає; вимкнути — кнопкою ✈️ Політ
+        keys.up = true;
+        startFlyPulse('up');
+        lastSpaceTime = 0;
+      } else if (now - lastSpaceTime < 340) {
         toggleFlyMode();
         lastSpaceTime = 0;
       } else {
-        if (player.flying) keys.up = true;
-        else if (player.y <= 0.05) player.vy = 0.16;
+        if (player.y - getFloorY(player.x, player.y, player.z) <= 0.05 && player.vy <= 0) player.vy = 0.16;
         lastSpaceTime = now;
       }
     }
@@ -2614,7 +2685,14 @@ function init3DWorld() {
   // On-screen D-pad & Fly Up/Down buttons
   document.querySelectorAll('[data-key]').forEach(btn => {
     const k = btn.getAttribute('data-key');
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); });
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {} // палець може з'їхати з кнопки
+      keys[k] = true;
+      if ((k === 'up' || k === 'down') && player.flying) startFlyPulse(k);
+      btn.classList.add('pressed');
+    });
     const stop = () => { keys[k] = false; btn.classList.remove('pressed'); };
     btn.addEventListener('pointerup', stop);
     btn.addEventListener('pointerleave', stop);
@@ -2647,13 +2725,31 @@ function toggleDoorAt(x, y, z) {
   showToast(open ? '🚪 Двері відчинено! Заходь у будиночок!' : '🚪 Двері зачинено');
 }
 
+function syncFlyButtons() {
+  document.getElementById('btnFlyToggle').classList.toggle('active', player.flying);
+  // visibility замість display: «Вище»/«Нижче» завжди займають місце, тож «Політ» не стрибає
+  document.getElementById('btnFlyUp').style.visibility = player.flying ? 'visible' : 'hidden';
+  document.getElementById('btnFlyDown').style.visibility = player.flying ? 'visible' : 'hidden';
+}
+
+function sendPosSync() {
+  lastPosSync = Date.now();
+  sendToMik({ type: 'posSync', player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, flying: player.flying } });
+}
+
 function toggleFlyMode() {
   player.flying = !player.flying;
   player.vy = 0;
-  if (player.flying && player.y < 1.5) player.y = 2.0;
-  document.getElementById('btnFlyToggle').classList.toggle('active', player.flying);
-  document.getElementById('btnFlyUp').style.display = player.flying ? 'flex' : 'none';
-  document.getElementById('btnFlyDown').style.display = player.flying ? 'flex' : 'none';
+  flyPulse.up = flyPulse.down = 0;
+  if (player.flying && player.y < 1.5) {
+    player.y = Math.max(player.y, Math.min(2.0, getCeilY(player.x, player.y, player.z)));
+  }
+  if (!player.flying) {
+    keys.up = keys.down = false;
+    ['btnFlyUp', 'btnFlyDown'].forEach(id => document.getElementById(id).classList.remove('pressed'));
+  }
+  syncFlyButtons();
+  sendPosSync();
   saveLocalState();
   showToast(player.flying
     ? '✈️ Політ УВІМКНЕНО! Затисни синю кнопку ⬆️ Вище (або Пробіл), щоб злетіти вище!'
@@ -2664,6 +2760,14 @@ function resetLook() { player.pitch = 0; }
 
 let lastPosSync = 0;
 let lastPosSave = 0;
+let posSyncPending = false;
+let lastRoofHint = 0;
+function maybeShowRoofHint() {
+  const now = Date.now();
+  if (now - lastRoofHint < 4000) return;
+  lastRoofHint = now;
+  showToast('🏠 Над тобою дах! Вийди через двері 🚪, а тоді злітай вище.');
+}
 function animate3D() {
   requestAnimationFrame(animate3D);
 
@@ -2689,13 +2793,30 @@ function animate3D() {
     }
   }
 
+  // Вертикальні колізії; якщо гравець уже застряг у блоці — не заважаємо вибратися
+  const stuck = isBlockedAt(player.x, player.y, player.z);
+  const floorY = stuck ? 0 : getFloorY(player.x, player.y, player.z);
+  const ceilY = stuck ? Infinity : getCeilY(player.x, player.y, player.z);
   if (player.flying) {
-    if (keys.up) { player.y = Math.min(20, player.y + 0.15); moved = true; }
-    if (keys.down) { player.y = Math.max(0, player.y - 0.15); moved = true; }
+    const goUp = keys.up || flyPulse.up > 0;
+    const goDown = keys.down || flyPulse.down > 0;
+    if (goUp) {
+      const ny = Math.min(20, player.y + 0.15, Math.max(player.y, ceilY));
+      if (ny > player.y) { player.y = ny; moved = true; flyPulse.up = Math.max(0, flyPulse.up - 0.15); }
+      else { flyPulse.up = 0; if (ceilY < 20) maybeShowRoofHint(); }
+    }
+    if (goDown) {
+      const ny = Math.max(0, player.y - 0.15, Math.min(player.y, floorY));
+      if (ny < player.y) { player.y = ny; moved = true; flyPulse.down = Math.max(0, flyPulse.down - 0.15); }
+      else flyPulse.down = 0;
+    }
   } else {
+    const prevY = player.y;
     player.y += player.vy;
-    if (player.y > 0) player.vy -= 0.012;
-    else { player.y = 0; player.vy = 0; }
+    if (player.vy > 0 && player.y > ceilY) { player.y = Math.max(prevY, ceilY); player.vy = 0; }
+    if (player.y > floorY) player.vy -= 0.012;
+    else { player.y = floorY; player.vy = 0; }
+    if (player.y !== prevY) moved = true; // позиція під час падіння теж синхронізується
   }
 
   camera.position.set(player.x, player.y + 1.65, player.z);
@@ -2716,12 +2837,13 @@ function animate3D() {
 
   document.getElementById('posHud').textContent = `Позиція: ${Math.round(player.x)}, ${Math.round(player.y)}, ${Math.round(player.z)}`;
 
+  if (moved) posSyncPending = true;
+  if (posSyncPending && Date.now() - lastPosSync > 180) {
+    posSyncPending = false; // остання позиція після зупинки теж доходить до викладача
+    sendPosSync();
+  }
   if (moved) {
     const now = Date.now();
-    if (now - lastPosSync > 180) {
-      lastPosSync = now;
-      sendToMik({ type: 'posSync', player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch } });
-    }
     if (now - lastPosSave > 1500) {
       lastPosSave = now;
       saveLocalState();
