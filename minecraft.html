@@ -454,6 +454,191 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
   border:1.5px solid var(--y);padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;
   z-index:999;display:none;box-shadow:0 10px 25px rgba(0,0,0,.45);max-width:90%;text-align:center
 }
+
+/* ═══════════════════════════════════════════════════════════
+   MINECRAFT-СТИЛЬ HUD + MAKECODE-СТИЛЬ КОНСТРУКТОРА (лише косметика)
+═══════════════════════════════════════════════════════════ */
+/* Tiny5 (SIL OFL) — піксельний шрифт; покриття української кирилиці перевірено (Ґ Є І Ї Й Ь ’ « » №) */
+@font-face{font-family:'Tiny5';font-style:normal;font-display:swap;font-weight:400;
+  src:url(https://cdn.jsdelivr.net/npm/@fontsource/tiny5@5.3.0/files/tiny5-cyrillic-400-normal.woff2) format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Tiny5';font-style:normal;font-display:swap;font-weight:400;
+  src:url(https://cdn.jsdelivr.net/npm/@fontsource/tiny5@5.3.0/files/tiny5-latin-400-normal.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--mc-font:'Tiny5','IBM Plex Mono',monospace;--mc-tshadow:2px 2px 0 #3F3F3F}
+
+/* Навчальна оболонка GoITeens: лише відступи під 44px-кнопки HUD */
+.topbar{height:58px}
+.tb-center{gap:8px}
+
+/* ── Кам'яні кнопки Minecraft ── */
+.mc-hud-btn,#btnClearTop,.pad-btn,.fly-btn,.hb-inv-btn,#chatOverlay .btn,#invModal .btn{
+  font-family:var(--mc-font);font-weight:400;color:#fff;text-shadow:var(--mc-tshadow);
+  background:#6F6F6F;border:2px solid #111;border-radius:0;
+  box-shadow:inset 2px 2px 0 #ABABAB,inset -2px -2px 0 #4A4A4A;
+  backdrop-filter:none;-webkit-backdrop-filter:none;transition:none;opacity:1
+}
+.mc-hud-btn,#btnClearTop{min-height:44px;padding:0 14px;font-size:17px;gap:7px}
+#chatOverlay .btn,#invModal .btn{min-height:44px;min-width:44px;padding:0 12px;font-size:16px}
+.mc-hud-btn:hover,#btnClearTop:hover,.pad-btn:hover,.fly-btn:hover,.hb-inv-btn:hover,#chatOverlay .btn:hover,#invModal .btn:hover{
+  background:#808080;border-color:#111;box-shadow:inset 2px 2px 0 #C4C4C4,inset -2px -2px 0 #565656}
+.mc-hud-btn:active,#btnClearTop:active,.pad-btn:active,.pad-btn.pressed,.fly-btn:active,.fly-btn.pressed,.hb-inv-btn:active,#chatOverlay .btn:active,#invModal .btn:active{
+  background:#585858;box-shadow:inset 2px 2px 0 #3A3A3A,inset -2px -2px 0 #7A7A7A;transform:none;filter:none}
+/* Увімкнено (✈️ Політ, відкритий чат/код) — зелена підсвітка */
+.mc-hud-btn.active,.fly-btn.active,#chatOverlay .btn-ok{
+  background:#3C8527;border-color:#0F2A08;box-shadow:inset 2px 2px 0 #6CC349,inset -2px -2px 0 #24561A}
+.mc-hud-btn.active:hover,.fly-btn.active:hover,#chatOverlay .btn-ok:hover{background:#469A2E;box-shadow:inset 2px 2px 0 #7DD45A,inset -2px -2px 0 #2A6420}
+/* «Вище»/«Нижче» лишаються синіми — так їх називають тексти кроків і тости */
+.fly-btn.fly-alt{background:#3B6FC4;border-color:#0E1E3D;box-shadow:inset 2px 2px 0 #79A6EE,inset -2px -2px 0 #24468A}
+.fly-btn.fly-alt:hover{background:#4A7DD2;box-shadow:inset 2px 2px 0 #8DB5F2,inset -2px -2px 0 #2A4F98}
+.fly-btn.fly-alt:active,.fly-btn.fly-alt.pressed{background:#2E5AA3;box-shadow:inset 2px 2px 0 #1E3C73,inset -2px -2px 0 #5B88D6}
+.pad-btn{font-size:18px}
+.fly-btn{width:68px;height:52px;font-size:14px;gap:2px}
+.fly-btn span{font-family:var(--mc-font)}
+.mc-dpad{gap:5px}
+
+/* ── Приціл: тонкий білий хрестик, що інвертує фон ── */
+.crosshair{width:20px;height:20px;opacity:1;mix-blend-mode:difference}
+.crosshair::before,.crosshair::after{background:#fff;box-shadow:none}
+.crosshair::before{top:9px;left:0;width:20px;height:2px}
+.crosshair::after{top:0;left:9px;width:2px;height:20px}
+
+/* ── Координати як у Minecraft ── */
+.world-hud-tl{top:10px;left:12px;gap:4px}
+.hud-pill{background:rgba(0,0,0,.18);border:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;
+  font-family:var(--mc-font);font-weight:400;font-size:18px;text-shadow:var(--mc-tshadow);padding:2px 6px}
+#flyHud{font-size:15px!important;opacity:1!important}
+
+/* ── Хотбар ── */
+.mc-hotbar{background:rgba(0,0,0,.3);border:2px solid #111;border-radius:0;padding:2px;gap:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hb-slot{width:48px;height:48px;border-radius:0;border:none;margin:0 1px;background:rgba(40,40,40,.55);
+  box-shadow:inset 2px 2px 0 rgba(20,20,20,.85),inset -2px -2px 0 rgba(170,170,170,.55);font-size:22px;transition:none}
+.hb-slot:hover{background:rgba(110,110,110,.55)}
+.hb-slot.active{background:rgba(70,70,70,.55);box-shadow:0 0 0 2px #111,0 0 0 5px #F2F2F2,0 0 0 7px #111,inset 0 0 0 1px #888;z-index:1}
+.hb-num{font-family:var(--mc-font);font-weight:400;font-size:12px;color:#fff;text-shadow:1px 1px 0 #3F3F3F;top:1px;left:4px}
+.hb-inv-btn{width:48px;height:48px;margin-left:6px;font-size:20px}
+.hb-inv-btn span{font-size:12px;color:#FFFF55}
+
+/* ── Інвентар: світло-сіра панель і втоплені слоти ── */
+#invModal{background:rgba(0,0,0,.55);backdrop-filter:none;-webkit-backdrop-filter:none}
+.inv-card{background:#C6C6C6;color:#3F3F3F;border:2px solid #000;border-radius:0;padding:16px 18px 18px;
+  box-shadow:inset 3px 3px 0 #FFFFFF,inset -3px -3px 0 #555555,0 16px 40px rgba(0,0,0,.45)}
+.inv-hdr{border-bottom:none;padding-bottom:0}
+.inv-hdr h3{font-family:var(--mc-font);font-weight:400;font-size:19px;color:#3F3F3F}
+.inv-card p{color:#3F3F3F!important;font-size:13px!important}
+.inv-grid{gap:8px}
+.inv-item{background:transparent;border:none;border-radius:0;padding:4px 2px;gap:3px;transition:none}
+.inv-item:hover{background:transparent;border-color:transparent;transform:none}
+.inv-ic{width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:32px;
+  background:#8B8B8B;box-shadow:inset 2px 2px 0 #373737,inset -2px -2px 0 #FFFFFF}
+.inv-item:hover .inv-ic{background:#A9A9A9}
+.inv-item.featured{border:none;box-shadow:none}
+.inv-item.featured .inv-ic{box-shadow:inset 2px 2px 0 #373737,inset -2px -2px 0 #FFFFFF,0 0 0 3px #F2C230}
+.inv-name{font-family:var(--mc-font);font-weight:400;font-size:15px;color:#3F3F3F}
+.inv-sub{font-size:11px;color:#5A5A5A}
+
+/* ── Чат: унизу зліва (над D-pad), напівпрозорий чорний ── */
+#chatOverlay{left:12px;bottom:174px;transform:none;width:min(480px,calc(100% - 24px));
+  background:rgba(0,0,0,.58);border:none;border-radius:0;box-shadow:none;padding:8px;gap:6px}
+#chatOverlay > div:first-child > span{font-family:var(--mc-font)!important;font-size:16px!important;font-weight:400!important;color:#FFFF55!important;text-shadow:var(--mc-tshadow)}
+.chat-log{gap:2px;max-height:120px}
+.chat-msg{background:none;border-radius:0;padding:1px 2px;font-family:var(--mc-font);font-size:15px;color:#fff;text-shadow:var(--mc-tshadow)}
+.chat-msg strong{color:#FFFF55;font-weight:400}
+.chat-input{background:rgba(0,0,0,.45);border:2px solid #8B8B8B;border-radius:0;min-height:44px;
+  font-family:var(--mc-font);font-size:17px;font-weight:400;color:#fff}
+.chat-input:focus{border-color:#fff}
+.chat-hints{font-family:var(--mc-font);font-size:13px;color:#D0D0D0;gap:8px}
+.chat-chip{position:relative;min-height:34px;border-radius:0;padding:0 10px;font-family:var(--mc-font);font-size:15px;font-weight:400;
+  color:#FFFF55;text-shadow:var(--mc-tshadow);background:#6F6F6F;border:2px solid #111;box-shadow:inset 2px 2px 0 #ABABAB,inset -2px -2px 0 #4A4A4A}
+.chat-chip:hover{background:#808080}
+
+/* ── Тост: як сповіщення про досягнення, виїжджає зверху праворуч ── */
+#toast{top:114px;right:12px;bottom:auto;left:auto;transform:none;max-width:min(380px,calc(100% - 24px));
+  background:#212121;color:#fff;border:2px solid #000;border-radius:0;padding:10px 14px 11px;text-align:left;
+  box-shadow:inset 2px 2px 0 #555,inset -2px -2px 0 #0A0A0A,0 8px 24px rgba(0,0,0,.35);
+  font-size:14px;font-weight:500;line-height:1.42;animation:mcToastIn .3s ease-out}
+/* Заголовок — піксельним шрифтом; сам текст лишається легким для читання дітьми */
+#toast::before{content:'Повідомлення';display:block;font-family:var(--mc-font);color:#FFFF55;font-size:17px;margin-bottom:4px;text-shadow:var(--mc-tshadow)}
+body:has(#mikDock.on) #toast{right:318px}
+@keyframes mcToastIn{from{transform:translateX(calc(100% + 24px))}to{transform:none}}
+
+/* Мінімальна зона дотику 44×44 для дрібних кнопок (видимий розмір лишається компактним) */
+.chat-chip::after,.ns-btn::after,.blk-btn::after{content:'';position:absolute;left:50%;top:50%;
+  width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+
+/* ── КОНСТРУКТОР КОДУ (стиль MakeCode) ── */
+#codeOverlay{background:#fff}
+.cb-top{height:52px;background:#2B2F36;border-bottom:none}
+.cb-top .btn{min-height:44px;min-width:44px}
+.cb-drawers{width:156px;background:#F5F6F7;border-right:1px solid #DADDE1;padding:6px 0;gap:0}
+.cb-drawers .drawer-btn{background:transparent;color:#323232;border-radius:0;min-height:50px;padding:0 14px;
+  font-size:14.5px;font-weight:600;opacity:1;gap:11px;box-shadow:none;border-left:5px solid transparent}
+.cb-drawers .drawer-btn:hover{background:#E9EBEE}
+.cb-drawers .drawer-btn.active{background:var(--cat);color:#fff;border-left-color:rgba(0,0,0,.22);box-shadow:none}
+.dr-dot{width:20px;height:20px;border-radius:50%;background:var(--cat);flex-shrink:0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.drawer-btn.active .dr-dot{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.dr-player{--cat:var(--mc-player)}.dr-blocks{--cat:var(--mc-blocks)}.dr-agent{--cat:var(--mc-agent)}.dr-loops{--cat:var(--mc-loops)}.dr-mobs{--cat:var(--mc-mobs)}
+
+.cb-tray{background:#ECEEF1;border-right:1px solid #D3D7DC;gap:12px;padding:12px 12px 16px}
+.cb-tray.trash-over{background:#FBE3E3;border-color:#E05252}
+.tray-tip{color:#4B5563;font-size:12px}
+
+.cb-canvas{background-color:#FFFFFF;
+  background-image:linear-gradient(#EEF0F3 1px,transparent 1px),linear-gradient(90deg,#EEF0F3 1px,transparent 1px);
+  background-size:24px 24px;padding:18px 18px 24px}
+.cb-canvas-hint{background:#F5F6F7;border:1px solid #E1E4E8;color:#4B5563;border-radius:6px}
+
+/* Пазлики: виріз зверху, виступ знизу */
+.blk,.tray-item{position:relative;border-radius:5px;border-bottom:none;padding-top:11px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);
+  -webkit-clip-path:polygon(0 0,15px 0,21px 6px,39px 6px,45px 0,100% 0,100% 100%,45px 100%,39px calc(100% + 6px),21px calc(100% + 6px),15px 100%,0 100%);
+  clip-path:polygon(0 0,15px 0,21px 6px,39px 6px,45px 0,100% 0,100% 100%,45px 100%,39px calc(100% + 6px),21px calc(100% + 6px),15px 100%,0 100%)}
+.blk::after,.tray-item::after{content:'';position:absolute;left:15px;bottom:-6px;width:30px;height:6px;background:inherit;filter:brightness(.82)}
+.blk.drop-over{box-shadow:inset 0 7px 0 #FFE14D,inset 0 -3px 0 rgba(0,0,0,.2)}
+.tray-item{border-radius:5px}
+.blk-top{font-size:14px;font-weight:600}
+.blk-row{font-size:13.5px;gap:8px}
+.blk-acts{gap:10px}
+.blk-btn{position:relative;min-width:34px;height:34px;border-radius:6px;background:rgba(0,0,0,.18);font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.blk-btn:hover{background:rgba(0,0,0,.32)}
+
+/* Поля: білі овали для чисел і тексту, кольорові дропдауни */
+.num-step{border-radius:99px;height:40px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.ns-btn{position:relative;width:34px;height:40px;background:transparent;color:#4B5563;font-size:17px}
+.ns-btn:hover{background:#EEF0F3}
+.ns-in{width:36px;height:40px;font-size:15px;-moz-appearance:textfield;appearance:textfield}
+.ns-in::-webkit-outer-spin-button,.ns-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.coord-box{background:rgba(0,0,0,.14);border-radius:99px;padding:4px 8px;gap:5px}
+.blk-sel{-webkit-appearance:none;appearance:none;min-height:44px;border-radius:8px;padding:0 32px 0 10px;
+  background-color:rgba(0,0,0,.2);color:#fff;border:1px solid rgba(0,0,0,.28);font-size:14px;font-weight:600;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center}
+.blk-sel option{color:#111;background:#fff}
+
+/* Подія «при команді у чаті»: заокруглений верх і C-подібна «паща» */
+.hat-box{background:transparent;border:none;border-radius:22px 22px 6px 6px;box-shadow:none;max-width:700px}
+.hat-box.selected{box-shadow:0 0 0 3px #FFE14D}
+.hat-head{background:var(--mc-player);border-radius:22px 22px 0 0;padding:12px 14px 10px 16px}
+.hat-head-l{font-size:14.5px;font-weight:600}
+.hat-cmd-input{height:44px;width:130px;font-size:15px;border-radius:99px}
+.hat-slots{background:#fff;border-left:18px solid var(--mc-player);padding:2px 12px 8px 0;gap:0;min-height:62px}
+.hat-box::after{content:'';display:block;height:16px;background:var(--mc-player);border-radius:0 0 6px 6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.hat-box.drop-over{background:transparent;border-style:none}
+.hat-box.drop-over .hat-slots{background:#EAF4FF}
+.slot-empty{margin:6px 0 0;border-color:#C5CBD3;color:#6B7280}
+
+/* Цикл — C-подібний блок: вкладені команди з відступом */
+.blk-loop{padding:11px 0 16px 18px}
+.blk-loop > .blk-top,.blk-loop > .blk-row{padding-right:10px}
+.loop-inner{background:#fff;border:none;border-radius:5px 0 0 5px;padding:2px 10px 8px 0;gap:0;margin-top:6px;min-height:58px}
+.loop-inner.drop-over{background:#FFF8C5;border:none;box-shadow:inset 0 0 0 2px #FFE14D}
+.loop-empty{color:#6B7280;padding:14px 8px}
+
+/* Велика зелена кнопка запуску ▶ */
+.cb-play-fab{border:none;border-radius:10px;min-height:58px;padding:0 28px;font-size:18px;
+  box-shadow:0 4px 0 #2E641C,0 10px 24px rgba(0,0,0,.25)}
+.cb-play-fab:hover{transform:none;filter:brightness(1.06)}
+#dragGhost{border-radius:5px}
 </style>
 </head>
 <body>
@@ -687,11 +872,11 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
         </div>
         <div class="cb-body">
           <div class="cb-drawers">
-            <button class="drawer-btn dr-player active" id="dr-player" onclick="selectDrawer('player')">🟦 Гравець</button>
-            <button class="drawer-btn dr-blocks" id="dr-blocks" onclick="selectDrawer('blocks')">🟧 Блоки</button>
-            <button class="drawer-btn dr-agent" id="dr-agent" onclick="selectDrawer('agent')">🟨 Агент</button>
-            <button class="drawer-btn dr-loops" id="dr-loops" onclick="selectDrawer('loops')">🟩 Цикли</button>
-            <button class="drawer-btn dr-mobs" id="dr-mobs" onclick="selectDrawer('mobs')">🟣 Моби</button>
+            <button class="drawer-btn dr-player active" id="dr-player" onclick="selectDrawer('player')"><span class="dr-dot"></span>Гравець</button>
+            <button class="drawer-btn dr-blocks" id="dr-blocks" onclick="selectDrawer('blocks')"><span class="dr-dot"></span>Блоки</button>
+            <button class="drawer-btn dr-agent" id="dr-agent" onclick="selectDrawer('agent')"><span class="dr-dot"></span>Агент</button>
+            <button class="drawer-btn dr-loops" id="dr-loops" onclick="selectDrawer('loops')"><span class="dr-dot"></span>Цикли</button>
+            <button class="drawer-btn dr-mobs" id="dr-mobs" onclick="selectDrawer('mobs')"><span class="dr-dot"></span>Моби</button>
           </div>
 
           <div class="cb-tray" id="cbTray"></div>
@@ -2138,9 +2323,9 @@ function blurInside(el) {
   if (ae && ae !== document.body && el && el.contains(ae) && ae.blur) ae.blur();
 }
 
-function makePixelTexture(drawFn) {
+function makePixelTexture(drawFn, size) {
   const c = document.createElement('canvas');
-  c.width = 16; c.height = 16;
+  c.width = size || 16; c.height = size || 16;
   const ctx = c.getContext('2d');
   drawFn(ctx);
   const tex = new THREE.CanvasTexture(c);
@@ -2149,106 +2334,266 @@ function makePixelTexture(drawFn) {
   return tex;
 }
 
+/* ── Власні піксельні текстури 16×16 у стилі Minecraft (без асетів Mojang) ── */
+function mcRand(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function mcPick(rnd, pal) { return pal[Math.floor(rnd() * pal.length)]; }
+function mcPx(ctx, x, y, c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); }
+function mcNoise(ctx, rnd, pal, x0, y0, w, h) {
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) mcPx(ctx, x, y, mcPick(rnd, pal));
+}
+function mcBevel(ctx, light, dark) {
+  for (let i = 0; i < 16; i++) { mcPx(ctx, i, 0, light); mcPx(ctx, 0, i, light); mcPx(ctx, i, 15, dark); mcPx(ctx, 15, i, dark); }
+}
+// Піксель-арт із рядків: кожен символ — колір із легенди, '.' — прозоро
+function mcArt(ctx, rows, legend) {
+  rows.forEach((row, y) => {
+    for (let x = 0; x < 16; x++) {
+      const ch = row[x] || '.';
+      if (ch !== '.' && legend[ch]) mcPx(ctx, x, y, legend[ch]);
+    }
+  });
+}
+// Плоске затінення граней як у Minecraft: верх 100%, боки 80% / 60%, низ 50%
+const MC_FACE_SHADE = [0.6, 0.6, 1.0, 0.5, 0.8, 0.8]; // +x, -x, +y, -y, +z, -z (порядок граней BoxGeometry)
+function mcShadeGeometry(geo) {
+  if (geo.getAttribute('color')) return geo;
+  const n = geo.getAttribute('position').count;
+  const arr = new Float32Array(n * 3).fill(1);
+  if (geo.type === 'BoxGeometry' || geo.type === 'BoxBufferGeometry') {
+    const per = n / 6;
+    for (let f = 0; f < 6; f++) for (let v = 0; v < per; v++) arr.fill(MC_FACE_SHADE[f], (f * per + v) * 3, (f * per + v) * 3 + 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return geo;
+}
+function mcShade(obj) {
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    mcShadeGeometry(o.geometry);
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m.vertexColors) { m.vertexColors = true; m.needsUpdate = true; }
+    });
+  });
+  return obj;
+}
+function mcTexMat(drawFn, extra) {
+  return new THREE.MeshLambertMaterial(Object.assign({ map: makePixelTexture(drawFn), vertexColors: true }, extra || {}));
+}
+
+const FLOWER_ART = {
+  daisy: { legend: { w: '#F4F4F4', s: '#D2D2D2', y: '#F2C230', o: '#D99A1C', g: '#3F8A2B', l: '#55A63A' }, rows: [
+    '................',
+    '................',
+    '......w.w.......',
+    '....w.wsw.w.....',
+    '.....wwwww......',
+    '...wwwyyowww....',
+    '....swyoowws....',
+    '...wwwyyywww....',
+    '.....wwwww......',
+    '....w.wsw.w.....',
+    '......wgw.......',
+    '.......g..l.....',
+    '...ll..g.ll.....',
+    '....ll.gll......',
+    '.....llg........',
+    '.......g........'] },
+  tulip: { legend: { r: '#D93A2E', R: '#F26D5B', D: '#A3251C', g: '#3F8A2B', l: '#55A63A' }, rows: [
+    '................',
+    '................',
+    '................',
+    '.....r..r.r.....',
+    '.....rR.rRr.....',
+    '.....rRrrRr.....',
+    '.....rrRrrD.....',
+    '.....DrrrrD.....',
+    '......DrrD......',
+    '.......gg.......',
+    '..l....g........',
+    '..ll...g...l....',
+    '...ll..g..ll....',
+    '....ll.g.ll.....',
+    '.....llgll......',
+    '.......g........'] },
+  sunflower: { legend: { y: '#F8C624', Y: '#FFE36B', b: '#6B4320', B: '#4A2C12', g: '#3F8A2B', l: '#55A63A' }, rows: [
+    '................',
+    '.....y.yY.y.....',
+    '....yyYyyyyy....',
+    '...yyybbbbyyy...',
+    '..Yyybbbbbbyyy..',
+    '...yybBbbBbyY...',
+    '..yyybbbbbbyyy..',
+    '...yyybbbbyyy...',
+    '....yyyyyyYy....',
+    '.....y.gy.y.....',
+    '.......g........',
+    '..ll...g...l....',
+    '...lll.g.ll.....',
+    '.....llgll......',
+    '.......g........',
+    '.......g........'] },
+  orchid: { legend: { p: '#F58AC6', q: '#D4559D', P: '#FFE0F2', g: '#3F8A2B', l: '#55A63A' }, rows: [
+    '................',
+    '................',
+    '......p..p......',
+    '.....ppPpq......',
+    '......qPp...p...',
+    '...p...p...pPp..',
+    '..pPp..g....q...',
+    '...q...g...g....',
+    '....g..g..g.....',
+    '.....g.g.g......',
+    '......ggg.......',
+    '..l....g....l...',
+    '...ll..g..ll....',
+    '....ll.g.ll.....',
+    '.....llgll......',
+    '.......g........'] }
+};
+let FLOWER_MATS = {}, CROSS_GEO;
+// Дві перехрещені площини, як у рослин Minecraft
+function buildCrossGeometry() {
+  const s = 0.45, pos = [], uv = [], idx = [];
+  [[-s, -s, s, s], [-s, s, s, -s]].forEach(([x1, z1, x2, z2], q) => {
+    const b = q * 4;
+    pos.push(x1, -0.5, z1, x2, -0.5, z2, x2, 0.5, z2, x1, 0.5, z1);
+    uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 let BLOCK_MATS = {};
 let CUBE_GEO, DOOR_GEO;
 
 function buildMinecraftMaterials() {
-  const oakTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#B88952'; ctx.fillRect(0,0,16,16);
-    for (let y=0;y<16;y+=4) { ctx.fillStyle='#8D6234'; ctx.fillRect(0,y,16,1); }
-    for (let i=0;i<24;i++) { ctx.fillStyle=i%2?'#C79A63':'#A47642'; ctx.fillRect((i*7)%16,(i*5)%16,2,1); }
-  });
-  const darkOakTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#5C3A21'; ctx.fillRect(0,0,16,16);
-    for (let y=0;y<16;y+=4) { ctx.fillStyle='#3E2513'; ctx.fillRect(0,y,16,1); }
-    for (let i=0;i<20;i++) { ctx.fillStyle='#6E472B'; ctx.fillRect((i*9)%16,(i*3)%16,2,1); }
-  });
-  const glassTex = makePixelTexture(ctx => {
-    ctx.clearRect(0,0,16,16);
-    ctx.fillStyle = 'rgba(200,240,255,0.26)'; ctx.fillRect(0,0,16,16);
-    ctx.strokeStyle = '#E0F7FF'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.fillRect(3,3,2,2); ctx.fillRect(5,5,2,2); ctx.fillRect(10,11,2,2);
-  });
-  const stoneTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#8B8E94'; ctx.fillRect(0,0,16,16);
-    for (let i=0;i<36;i++) { ctx.fillStyle=i%2?'#75787E':'#A1A5AC'; ctx.fillRect((i*5)%16,(i*11)%16,2,2); }
-  });
-  const goldTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#FACC15'; ctx.fillRect(0,0,16,16);
-    ctx.strokeStyle = '#CA8A04'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
-    ctx.fillStyle = '#FEF08A'; ctx.fillRect(3,3,4,2);
-  });
-  const doorTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#7C4D25'; ctx.fillRect(0,0,16,16);
-    ctx.strokeStyle = '#4B2D14'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
-    ctx.fillStyle = '#D9F2FF'; ctx.fillRect(4,3,3,4); ctx.fillRect(9,3,3,4);
-    ctx.fillStyle = '#FACC15'; ctx.fillRect(12,10,2,2);
-  });
-  const craftTopTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#C08A53'; ctx.fillRect(0,0,16,16);
-    ctx.strokeStyle = '#5C3A21'; ctx.lineWidth = 1;
-    for (let i=2;i<=14;i+=4) { ctx.beginPath(); ctx.moveTo(i,2); ctx.lineTo(i,14); ctx.stroke(); ctx.beginPath(); ctx.moveTo(2,i); ctx.lineTo(14,i); ctx.stroke(); }
-    ctx.strokeStyle = '#4B2D14'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
-  });
-  const craftSideTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#9C6B3B'; ctx.fillRect(0,0,16,16);
-    ctx.fillStyle = '#4B2D14'; ctx.fillRect(0,0,16,3);
-    ctx.fillStyle = '#CBD5E1'; ctx.fillRect(3,5,3,6); ctx.fillRect(10,5,2,6);
-  });
-
-  BLOCK_MATS = {
-    oak: new THREE.MeshLambertMaterial({ map: oakTex }),
-    dark_oak: new THREE.MeshLambertMaterial({ map: darkOakTex }),
-    glass: new THREE.MeshLambertMaterial({ map: glassTex, transparent: true, opacity: 0.78 }),
-    stone: new THREE.MeshLambertMaterial({ map: stoneTex }),
-    gold: new THREE.MeshLambertMaterial({ map: goldTex }),
-    door: new THREE.MeshLambertMaterial({ map: doorTex }),
-    door_top: new THREE.MeshLambertMaterial({ map: doorTex }),
-    crafting: [
-      new THREE.MeshLambertMaterial({ map: craftSideTex }),
-      new THREE.MeshLambertMaterial({ map: craftSideTex }),
-      new THREE.MeshLambertMaterial({ map: craftTopTex }),
-      new THREE.MeshLambertMaterial({ map: oakTex }),
-      new THREE.MeshLambertMaterial({ map: craftSideTex }),
-      new THREE.MeshLambertMaterial({ map: craftSideTex })
-    ]
+  const oakPal = ['#B8945F', '#AF8B56', '#C19D67', '#A88452'];
+  const drawPlanks = (ctx, seed, pal, seam, joint) => {
+    const rnd = mcRand(seed), joints = [6, 12, 2, 9];
+    for (let y = 0; y < 16; y++) {
+      const plank = y >> 2, row = y & 3;
+      let streak = mcPick(rnd, pal);
+      for (let x = 0; x < 16; x++) {
+        if (rnd() < 0.28) streak = mcPick(rnd, pal);
+        mcPx(ctx, x, y, row === 3 ? seam : (x === joints[plank] ? joint : streak));
+      }
+    }
   };
-  CUBE_GEO = new THREE.BoxGeometry(1, 1, 1);
-  DOOR_GEO = new THREE.BoxGeometry(0.22, 1, 1);
+  const oakTex = ctx => drawPlanks(ctx, 11, oakPal, '#7A5E36', '#8E6E40');
+  const logSide = ctx => {
+    const rnd = mcRand(21), pal = ['#3B2A1A', '#45301D', '#33241A', '#4C3522'];
+    for (let x = 0; x < 16; x++) {
+      let c = mcPick(rnd, pal);
+      for (let y = 0; y < 16; y++) { if (rnd() < 0.22) c = mcPick(rnd, pal); mcPx(ctx, x, y, (x % 4 === 1 && rnd() < 0.6) ? '#2A1D10' : c); }
+    }
+  };
+  const logTop = ctx => {
+    const rnd = mcRand(22);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const ring = Math.floor(Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)));
+      let c = ring >= 7 ? '#3B2A1A' : (ring % 2 ? '#6B4A2C' : '#5A3D23');
+      if (ring < 1) c = '#7A5634';
+      if (ring < 7 && rnd() < 0.08) c = '#4E3520';
+      mcPx(ctx, x, y, c);
+    }
+  };
+  const stoneTex = ctx => {
+    const rnd = mcRand(31);
+    mcNoise(ctx, rnd, ['#7D7D7D', '#858585', '#7D7D7D', '#747474', '#8F8F8F', '#6E6E6E'], 0, 0, 16, 16);
+    for (let i = 0; i < 7; i++) {
+      const x = Math.floor(rnd() * 15), y = Math.floor(rnd() * 15);
+      mcPx(ctx, x, y, '#5F5F5F'); mcPx(ctx, x + 1, y, '#666666'); if (rnd() < 0.5) mcPx(ctx, x, y + 1, '#636363');
+    }
+  };
+  const glassTex = ctx => {
+    ctx.clearRect(0, 0, 16, 16);
+    for (let i = 0; i < 16; i++) { mcPx(ctx, i, 0, '#E8F6FA'); mcPx(ctx, 0, i, '#E8F6FA'); mcPx(ctx, i, 15, '#9FC6D2'); mcPx(ctx, 15, i, '#9FC6D2'); }
+    [[3, 5], [4, 4], [5, 3], [3, 6], [6, 3], [10, 12], [11, 11], [12, 10]].forEach(([x, y]) => mcPx(ctx, x, y, '#F4FBFD'));
+  };
+  const goldTex = ctx => {
+    const rnd = mcRand(41);
+    mcNoise(ctx, rnd, ['#F5D43F', '#F2CF35', '#F8DB4C', '#EDC72E'], 0, 0, 16, 16);
+    mcBevel(ctx, '#FFF3A0', '#C9941A');
+    [[3, 3], [4, 3], [3, 4], [11, 9], [12, 9], [7, 12]].forEach(([x, y]) => mcPx(ctx, x, y, '#FFF8C8'));
+  };
+  const doorFrame = (ctx, seed) => {
+    const rnd = mcRand(seed);
+    mcNoise(ctx, rnd, ['#9C6B3A', '#A2703E', '#94653A'], 0, 0, 16, 16);
+    for (let i = 0; i < 16; i++) { mcPx(ctx, i, 0, '#6E4824'); mcPx(ctx, 0, i, '#6E4824'); mcPx(ctx, i, 15, '#5A3A1C'); mcPx(ctx, 15, i, '#5A3A1C'); }
+  };
+  const doorBottom = ctx => {
+    doorFrame(ctx, 51);
+    [[3, 2, 4, 12], [9, 2, 4, 12]].forEach(([x, y, w, h]) => {
+      ctx.fillStyle = '#7E5530'; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#6A4626'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y, 1, h);
+    });
+    mcPx(ctx, 13, 6, '#D9D9D9'); mcPx(ctx, 13, 7, '#A8A8A8');
+  };
+  const doorTop = ctx => {
+    doorFrame(ctx, 52);
+    [[3, 3, 4, 7], [9, 3, 4, 7]].forEach(([x, y, w, h]) => {
+      ctx.fillStyle = '#BFE3EE'; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#6A4626'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y, 1, h);
+      mcPx(ctx, x + 2, y + 2, '#F2FBFD'); mcPx(ctx, x + 1, y + 3, '#F2FBFD');
+    });
+    ctx.fillStyle = '#7E5530'; ctx.fillRect(3, 12, 10, 2);
+  };
+  const craftTopTex = ctx => {
+    drawPlanks(ctx, 61, ['#B98A55', '#B0824E', '#C2935D'], '#8A633A', '#9A7044');
+    ctx.fillStyle = '#5C3A21'; ctx.fillRect(1, 1, 14, 1); ctx.fillRect(1, 14, 14, 1); ctx.fillRect(1, 1, 1, 14); ctx.fillRect(14, 1, 1, 14);
+    ctx.fillRect(5, 2, 1, 12); ctx.fillRect(10, 2, 1, 12); ctx.fillRect(2, 5, 12, 1); ctx.fillRect(2, 10, 12, 1);
+  };
+  const craftSideTex = ctx => {
+    drawPlanks(ctx, 62, oakPal, '#7A5E36', '#8E6E40');
+    ctx.fillStyle = '#5C3A21'; ctx.fillRect(0, 0, 16, 3);
+    ctx.fillStyle = '#8B8B8B'; ctx.fillRect(3, 5, 3, 2); ctx.fillStyle = '#6B4A2C'; ctx.fillRect(4, 7, 1, 5);
+    ctx.fillStyle = '#C6C6C6'; ctx.fillRect(10, 5, 2, 5); ctx.fillStyle = '#6B4A2C'; ctx.fillRect(10, 10, 2, 2);
+  };
+
+  const oak = mcTexMat(oakTex);
+  const logS = mcTexMat(logSide), logT = mcTexMat(logTop);
+  const craftS = mcTexMat(craftSideTex);
+  BLOCK_MATS = {
+    oak,
+    dark_oak: [logS, logS, logT, logT, logS, logS],
+    glass: mcTexMat(glassTex, { alphaTest: 0.5 }),
+    stone: mcTexMat(stoneTex),
+    gold: mcTexMat(goldTex),
+    door: mcTexMat(doorBottom),
+    door_top: mcTexMat(doorTop),
+    crafting: [craftS, craftS, mcTexMat(craftTopTex), oak, craftS, craftS]
+  };
+  CUBE_GEO = mcShadeGeometry(new THREE.BoxGeometry(1, 1, 1));
+  DOOR_GEO = mcShadeGeometry(new THREE.BoxGeometry(0.22, 1, 1));
+
+  CROSS_GEO = buildCrossGeometry();
+  Object.keys(FLOWER_ART).forEach(k => {
+    const art = FLOWER_ART[k];
+    FLOWER_MATS[k] = new THREE.MeshLambertMaterial({
+      map: makePixelTexture(ctx => { ctx.clearRect(0, 0, 16, 16); mcArt(ctx, art.rows, art.legend); }),
+      alphaTest: 0.5, side: THREE.DoubleSide
+    });
+  });
 }
 
 function createFurnitureOrFlower(mat) {
   const g = new THREE.Group();
   if (['daisy','tulip','sunflower','orchid'].includes(mat)) {
-    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.48, 0.1), new THREE.MeshLambertMaterial({ color: 0x22C55E }));
-    stem.position.y = -0.26;
-    g.add(stem);
-    if (mat === 'tulip') {
-      const bud = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), new THREE.MeshLambertMaterial({ color: 0xEF4444 }));
-      bud.position.y = 0.05; g.add(bud);
-    } else if (mat === 'sunflower') {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.12), new THREE.MeshLambertMaterial({ color: 0x5C3A21 }));
-      c.position.y = 0.12;
-      const pet = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.08), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
-      pet.position.y = 0.12;
-      g.add(c, pet);
-    } else if (mat === 'orchid') {
-      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.26), new THREE.MeshLambertMaterial({ color: 0xF472B6 }));
-      b1.position.y = 0.06;
-      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0xEC4899 }));
-      b2.position.y = -0.05;
-      g.add(b1, b2);
-    } else {
-      const center = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
-      center.position.y = 0.02;
-      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.14), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
-      p1.position.y = 0.01;
-      const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.42), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
-      p2.position.y = 0.01;
-      g.add(center, p1, p2);
-    }
-    return g;
+    return new THREE.Mesh(CROSS_GEO, FLOWER_MATS[mat]);
   }
   if (mat === 'bed') {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.25, 1.75), new THREE.MeshLambertMaterial({ color: 0x8D6234 }));
@@ -2258,7 +2603,7 @@ function createFurnitureOrFlower(mat) {
     const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.26, 0.48), new THREE.MeshLambertMaterial({ color: 0xF8FAFC }));
     pillow.position.set(0, -0.12, -0.62);
     g.add(frame, blanket, pillow);
-    return g;
+    return mcShade(g);
   }
   if (mat === 'chest') {
     const box = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.82, 0.86), new THREE.MeshLambertMaterial({ color: 0xA46B2E }));
@@ -2268,7 +2613,7 @@ function createFurnitureOrFlower(mat) {
     const latch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.1), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
     latch.position.set(0, 0.06, 0.44);
     g.add(box, band, latch);
-    return g;
+    return mcShade(g);
   }
   if (mat === 'lantern') {
     const cage = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.46), new THREE.MeshLambertMaterial({ color: 0x374151 }));
@@ -2276,7 +2621,7 @@ function createFurnitureOrFlower(mat) {
     const glow2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.42, 0.36), new THREE.MeshBasicMaterial({ color: 0xFDE047 }));
     const light = new THREE.PointLight(0xFDE68A, 1.3, 12);
     g.add(cage, glow, glow2, light);
-    return g;
+    return mcShade(g);
   }
   if (mat === 'carpet') {
     // Big cozy 3x3 rug with decorative gold border
@@ -2287,7 +2632,7 @@ function createFurnitureOrFlower(mat) {
     const inner = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 2.35), new THREE.MeshLambertMaterial({ color: 0xE11D48 }));
     inner.position.y = -0.465;
     g.add(outer, trim, inner);
-    return g;
+    return mcShade(g);
   }
   return new THREE.Mesh(CUBE_GEO, BLOCK_MATS[mat] || BLOCK_MATS.oak);
 }
@@ -2299,7 +2644,7 @@ function setWorldBlock(x, y, z, mat) {
   removeWorldBlock(x, y, z);
   let mesh;
   if (mat === 'door' || mat === 'door_top') {
-    mesh = new THREE.Mesh(DOOR_GEO, BLOCK_MATS.door);
+    mesh = new THREE.Mesh(DOOR_GEO, BLOCK_MATS[mat]);
     mesh.userData = { isDoor: true, x, y, z, key };
   } else if (mat === 'crafting') {
     mesh = new THREE.Mesh(CUBE_GEO, BLOCK_MATS.crafting);
@@ -2338,55 +2683,77 @@ function makeNameSprite(text) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 64;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = 'rgba(17,24,39,0.75)';
-  ctx.fillRect(28, 12, 200, 40);
-  ctx.fillStyle = '#FEC830';
-  ctx.font = 'bold 26px sans-serif';
+  ctx.font = 'bold 30px sans-serif';
+  const w = Math.min(244, ctx.measureText(text).width + 28);
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.fillRect(128 - w / 2, 10, w, 44);
   ctx.textAlign = 'center';
-  ctx.fillText(text, 128, 41);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(text, 128, 43);
   const tex = new THREE.CanvasTexture(c);
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
   const sp = new THREE.Sprite(mat);
-  sp.scale.set(1.5, 0.38, 1);
+  sp.scale.set(1.0, 0.25, 1);
   return sp;
 }
 
+// Агент — власний дизайн робота-помічника: кубічна голова з екраном-обличчям, панель на грудях
 function createCuteAgentMesh() {
   const g = new THREE.Group();
-  const sand = new THREE.MeshLambertMaterial({ color: 0xD6CFC2 });
-  const slate = new THREE.MeshLambertMaterial({ color: 0x7A828E });
-  const dark = new THREE.MeshLambertMaterial({ color: 0x4B5563 });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x22D3EE });
+  const metalPal = ['#CFC8B8', '#C7C0B0', '#D6D0C2', '#CBC4B4'];
+  const slatePal = ['#6E7887', '#677180', '#75808F', '#6A7482'];
+  const darkPal = ['#4B5563', '#465060', '#515B6A'];
+  const headSide = mcTexMat(ctx => {
+    mcNoise(ctx, mcRand(71), metalPal, 0, 0, 16, 16); mcBevel(ctx, '#E6E0D2', '#A9A293');
+    ctx.fillStyle = '#8F897C'; ctx.fillRect(6, 6, 4, 4); ctx.fillStyle = '#5E5A52'; ctx.fillRect(7, 7, 2, 2);
+  });
+  const headTop = mcTexMat(ctx => {
+    mcNoise(ctx, mcRand(72), metalPal, 0, 0, 16, 16); mcBevel(ctx, '#E6E0D2', '#A9A293');
+    ctx.fillStyle = '#A9A293'; ctx.fillRect(3, 7, 10, 1); ctx.fillRect(7, 3, 1, 10);
+  });
+  const headFace = mcTexMat(ctx => {
+    mcNoise(ctx, mcRand(73), metalPal, 0, 0, 16, 16); mcBevel(ctx, '#E6E0D2', '#A9A293');
+    ctx.fillStyle = '#16202C'; ctx.fillRect(2, 3, 12, 9);
+    ctx.fillStyle = '#1F2A3A'; ctx.fillRect(3, 4, 10, 7);
+    ctx.fillStyle = '#36E2F0'; ctx.fillRect(4, 5, 2, 3); ctx.fillRect(10, 5, 2, 3);
+    mcPx(ctx, 4, 5, '#B5FAFF'); mcPx(ctx, 10, 5, '#B5FAFF');
+    [[5, 9], [6, 10], [7, 10], [8, 10], [9, 10], [10, 9]].forEach(([x, y]) => mcPx(ctx, x, y, '#36E2F0'));
+    for (let x = 5; x <= 10; x += 2) mcPx(ctx, x, 13, '#8F897C');
+  });
+  const bodySide = mcTexMat(ctx => { mcNoise(ctx, mcRand(74), slatePal, 0, 0, 16, 16); mcBevel(ctx, '#8893A2', '#535C69'); ctx.fillStyle = '#4B5563'; ctx.fillRect(0, 13, 16, 2); });
+  const bodyFront = mcTexMat(ctx => {
+    mcNoise(ctx, mcRand(75), slatePal, 0, 0, 16, 16); mcBevel(ctx, '#8893A2', '#535C69');
+    ctx.fillStyle = '#A9A293'; ctx.fillRect(3, 2, 10, 9);
+    ctx.fillStyle = '#CFC8B8'; ctx.fillRect(4, 3, 8, 7);
+    ctx.fillStyle = '#E74C3C'; ctx.fillRect(5, 4, 2, 2);
+    ctx.fillStyle = '#F1C40F'; ctx.fillRect(7, 4, 2, 2);
+    ctx.fillStyle = '#2ECC71'; ctx.fillRect(9, 4, 2, 2);
+    ctx.fillStyle = '#36E2F0'; ctx.fillRect(5, 8, 6, 1);
+    ctx.fillStyle = '#4B5563'; ctx.fillRect(0, 13, 16, 2);
+  });
+  const limb = mcTexMat(ctx => { mcNoise(ctx, mcRand(76), darkPal, 0, 0, 16, 16); ctx.fillStyle = '#6B7280'; ctx.fillRect(0, 7, 16, 2); ctx.fillStyle = '#2F3640'; ctx.fillRect(0, 13, 16, 3); });
+  const glow = new THREE.MeshBasicMaterial({ color: 0x36E2F0 });
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.42), slate);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.42), [bodySide, bodySide, bodySide, bodySide, bodySide, bodyFront]);
   body.position.y = 0.52;
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.44), sand);
-  chest.position.y = 0.56;
-
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.48, 0.46), sand);
-  head.position.y = 1.04;
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.14), new THREE.MeshLambertMaterial({ color: 0xB8AFA0 }));
-  nose.position.set(0, 0.96, -0.26);
-  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.04), eyeMat);
-  eyeL.position.set(-0.13, 1.09, -0.23);
-  const eyeR = eyeL.clone(); eyeR.position.x = 0.13;
-
-  const ant = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.06), dark);
-  ant.position.set(0, 1.38, 0);
-  const antTip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), eyeMat);
-  antTip.position.set(0, 1.48, 0);
-
-  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.46, 0.16), dark);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), [headSide, headSide, headTop, headTop, headSide, headFace]);
+  head.position.y = 1.05;
+  const ant = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.06), limb);
+  ant.position.set(0, 1.39, 0);
+  const antTip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), glow);
+  antTip.position.set(0, 1.52, 0);
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.46, 0.16), limb);
   armL.position.set(-0.37, 0.52, 0);
   const armR = armL.clone(); armR.position.x = 0.37;
-  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.24, 0.19), dark);
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.24, 0.19), limb);
   legL.position.set(-0.15, 0.12, 0);
   const legR = legL.clone(); legR.position.x = 0.15;
 
   const tag = makeNameSprite('🤖 Агент');
-  tag.position.set(0, 1.82, 0);
+  tag.position.set(0, 1.85, 0);
 
-  g.add(body, chest, head, nose, eyeL, eyeR, ant, antTip, armL, armR, legL, legR, tag);
+  g.add(body, head, ant, antTip, armL, armR, legL, legR, tag);
+  mcShade(g);
   g.visible = false;
   return g;
 }
@@ -2445,6 +2812,7 @@ function spawnFriendlyMob(kind, x, z) {
       leg.position.set(lx, 0.19, lz); g.add(leg);
     });
   }
+  mcShade(g);
   g.position.set(x, 0, z);
   mobsGroup.add(g);
   friendlyMobs.push({ kind, mesh: g, homeX: x, homeZ: z, phase: Math.random() * 10 });
@@ -2452,22 +2820,33 @@ function spawnFriendlyMob(kind, x, z) {
 
 function createHorseMesh() {
   const g = new THREE.Group();
-  const brown = new THREE.MeshLambertMaterial({ color: 0x8B5A2B });
-  const dark = new THREE.MeshLambertMaterial({ color: 0x4A2E14 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 1.4), brown);
+  const hidePal = ['#8B5A2B', '#7E5126', '#96643A', '#83552A', '#8B5A2B'];
+  const hideDraw = (seed) => ctx => {
+    const rnd = mcRand(seed);
+    mcNoise(ctx, rnd, hidePal, 0, 0, 16, 16);
+    for (let i = 0; i < 5; i++) { const x = Math.floor(rnd() * 14), y = Math.floor(rnd() * 14); ctx.fillStyle = '#6E4520'; ctx.fillRect(x, y, 2, 1); }
+  };
+  const hide = mcTexMat(hideDraw(81));
+  const mane = mcTexMat(ctx => mcNoise(ctx, mcRand(82), ['#3B2413', '#33200F', '#452B17'], 0, 0, 16, 16));
+  const leg = mcTexMat(ctx => { hideDraw(83)(ctx); ctx.fillStyle = '#E8DCC8'; ctx.fillRect(0, 10, 16, 2); ctx.fillStyle = '#3A2A1E'; ctx.fillRect(0, 12, 16, 4); });
+  // Око ближче до морди: на грані +x морда праворуч текстури, на грані -x — ліворуч
+  const headSide = (eyeX) => mcTexMat(ctx => { hideDraw(84)(ctx); ctx.fillStyle = '#1A1A1A'; ctx.fillRect(eyeX, 4, 2, 2); mcPx(ctx, eyeX, 4, '#F2F2F2'); });
+  const muzzle = mcTexMat(ctx => { mcNoise(ctx, mcRand(85), ['#6E4520', '#744A24', '#68411E'], 0, 0, 16, 16); ctx.fillStyle = '#2A1A0E'; ctx.fillRect(4, 9, 2, 2); ctx.fillRect(10, 9, 2, 2); });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 1.4), hide);
   body.position.y = 1.05;
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.7, 0.45), brown);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.7, 0.45), hide);
   neck.position.set(0, 1.55, -0.55);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.65), brown);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.65), [headSide(11), headSide(3), hide, hide, hide, muzzle]);
   head.position.set(0, 1.78, -0.82);
-  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.65, 0.2), dark);
-  mane.position.set(0, 1.6, -0.32);
-  g.add(body, neck, head, mane);
+  const maneM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.65, 0.2), mane);
+  maneM.position.set(0, 1.6, -0.32);
+  g.add(body, neck, head, maneM);
   [[-0.25,-0.5],[0.25,-0.5],[-0.25,0.5],[0.25,0.5]].forEach(([lx,lz]) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.22), dark);
-    leg.position.set(lx, 0.36, lz);
-    g.add(leg);
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.22), leg);
+    l.position.set(lx, 0.36, lz);
+    g.add(l);
   });
+  mcShade(g);
   g.position.set(-4, 0, 5);
   return g;
 }
@@ -2532,49 +2911,156 @@ function getCeilY(nx, ny, nz) {
   return Infinity;
 }
 
+/* ── Косметика світу щокадру: небо, сонце, хмари, рамка вибору, похитування руки ── */
+const MC_SKY_TOP = 0x78A7FF, MC_SKY_HORIZON = 0xC3D9FF;
+const HAND_BASE = { x: 0.31, y: -0.31, z: -0.5 };
+let skyMesh = null, sunGroup = null, cloudTex = null, groundMesh = null, selectionBox = null, handGroup = null;
+const SUN_OFFSET = new THREE.Vector3(30, 42, -35).normalize().multiplyScalar(80);
+const selRaycaster = new THREE.Raycaster();
+selRaycaster.far = 6;
+const SCREEN_CENTER = new THREE.Vector2(0, 0);
+let handBob = 0, lastVisX = null, lastVisZ = null;
+function updateWorldVisuals() {
+  const t = performance.now() * 0.001;
+  if (skyMesh) skyMesh.position.copy(camera.position);
+  if (sunGroup) { sunGroup.position.copy(camera.position).add(SUN_OFFSET); sunGroup.lookAt(camera.position); }
+  if (cloudTex) cloudTex.offset.x = (t * 0.0012) % 1;
+
+  if (selectionBox && groundMesh) {
+    selRaycaster.setFromCamera(SCREEN_CENTER, camera);
+    const hit = selRaycaster.intersectObjects([blocksGroup, groundMesh], true)[0];
+    if (hit && hit.face) {
+      const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      const p = hit.point.clone().addScaledVector(n, -0.02);
+      const isGround = hit.object === groundMesh;
+      selectionBox.position.set(Math.round(p.x), (isGround ? -1 : Math.floor(p.y)) + 0.5, Math.round(p.z));
+      selectionBox.visible = true;
+    } else selectionBox.visible = false;
+  }
+
+  if (handGroup) {
+    handGroup.visible = !document.getElementById('camHudOverlay').classList.contains('on');
+    if (lastVisX !== null) {
+      const d = Math.hypot(player.x - lastVisX, player.z - lastVisZ);
+      if (d > 0.01 && !player.flying) handBob += d * 7;
+    }
+    lastVisX = player.x; lastVisZ = player.z;
+    handGroup.position.set(HAND_BASE.x + Math.sin(handBob) * 0.025, HAND_BASE.y - Math.abs(Math.cos(handBob)) * 0.025, HAND_BASE.z);
+  }
+}
+
 function init3DWorld() {
   buildMinecraftMaterials();
   const container = document.getElementById('threeContainer');
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87CEEB);
-  scene.fog = new THREE.Fog(0x87CEEB, 28, 75);
+  scene.background = new THREE.Color(MC_SKY_HORIZON);
+  scene.fog = new THREE.Fog(MC_SKY_HORIZON, 28, 75);
 
   camera = new THREE.PerspectiveCamera(68, container.clientWidth / container.clientHeight, 0.1, 120);
+  scene.add(camera); // щоб «рука» (дочірній об'єкт камери) рендерилась
 
   renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const sun = new THREE.DirectionalLight(0xFFFBEB, 0.75);
+  // Майже рівномірне світло: об'єм дає затінення граней (кольори вершин), як у Minecraft
+  scene.add(new THREE.AmbientLight(0xffffff, 0.86));
+  const sun = new THREE.DirectionalLight(0xFFFBEB, 0.24);
   sun.position.set(22, 40, 16);
   scene.add(sun);
 
-  const sunBox = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 5), new THREE.MeshBasicMaterial({ color: 0xFEF08A }));
-  sunBox.position.set(30, 42, -35);
-  scene.add(sunBox);
+  // Небо: вертикальний градієнт (купол рухається разом із камерою)
+  // Лише верхня півсфера: нижче горизонту видно землю або колір туману (менше заливки для iPad)
+  const skyGeo = new THREE.SphereGeometry(100, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  const skyCols = [], cTop = new THREE.Color(MC_SKY_TOP), cHor = new THREE.Color(MC_SKY_HORIZON), tmpC = new THREE.Color();
+  const skyPos = skyGeo.getAttribute('position');
+  for (let i = 0; i < skyPos.count; i++) {
+    const t = Math.max(0, Math.min(1, skyPos.getY(i) / 55));
+    tmpC.copy(cHor).lerp(cTop, Math.pow(t, 0.7));
+    skyCols.push(tmpC.r, tmpC.g, tmpC.b);
+  }
+  skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(skyCols, 3));
+  skyMesh = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, fog: false }));
+  skyMesh.renderOrder = -10;
+  scene.add(skyMesh);
 
-  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85 });
-  [[-16,22,-18],[12,24,-24],[25,21,8],[-22,23,14],[0,25,-30]].forEach(([cx,cy,cz]) => {
-    const cl = new THREE.Mesh(new THREE.BoxGeometry(8, 1.4, 5), cloudMat);
-    cl.position.set(cx, cy, cz);
-    scene.add(cl);
-  });
+  // Квадратне сонце з м'яким світінням
+  const sunBox = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 5), new THREE.MeshBasicMaterial({ color: 0xFFF6B0, fog: false }));
+  const glowTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const gctx = c.getContext('2d');
+    const gr = gctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,248,200,0.85)'); gr.addColorStop(0.35, 'rgba(255,240,170,0.35)'); gr.addColorStop(1, 'rgba(255,240,170,0)');
+    gctx.fillStyle = gr; gctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
+  sunGlow.scale.set(26, 26, 1);
+  sunGroup = new THREE.Group();
+  sunGroup.add(sunGlow, sunBox);
+  scene.add(sunGroup);
 
-  const grassTex = makePixelTexture(ctx => {
-    ctx.fillStyle = '#5D9B3A'; ctx.fillRect(0,0,16,16);
-    for (let i=0;i<30;i++) {
-      ctx.fillStyle = i%2 ? '#6DB046' : '#4E852F';
-      ctx.fillRect((i*7)%16, (i*13)%16, 2, 2);
+  // Хмари: плаский шар прямокутних непрозорих хмар на одній висоті, повільно дрейфують
+  cloudTex = makePixelTexture(ctx => {
+    ctx.clearRect(0, 0, 64, 64);
+    const rnd = mcRand(91);
+    ctx.fillStyle = '#FFFFFF';
+    for (let i = 0; i < 26; i++) {
+      const x = Math.floor(rnd() * 64), y = Math.floor(rnd() * 64);
+      const w = 3 + Math.floor(rnd() * 8), h = 2 + Math.floor(rnd() * 5);
+      [[0, 0], [-64, 0], [0, -64], [-64, -64]].forEach(([ox, oy]) => ctx.fillRect(x + ox, y + oy, w, h)); // безшовний повтор
     }
-  });
+  }, 64);
+  cloudTex.wrapS = cloudTex.wrapT = THREE.RepeatWrapping;
+  const clouds = new THREE.Mesh(new THREE.PlaneGeometry(256, 256), new THREE.MeshBasicMaterial({ map: cloudTex, alphaTest: 0.5, side: THREE.DoubleSide }));
+  clouds.rotation.x = -Math.PI / 2;
+  clouds.position.y = 26;
+  scene.add(clouds);
+
+  // Трава: атлас 256×256 (16×16 блоків) із шумом за seed — повтор не впадає в око
+  const grassTex = makePixelTexture(ctx => {
+    const rnd = mcRand(1337), img = ctx.createImageData(256, 256), d = img.data;
+    const pal = [[106, 168, 79], [98, 160, 70], [114, 177, 86], [91, 152, 64], [120, 184, 91], [102, 164, 74]];
+    for (let by = 0; by < 16; by++) for (let bx = 0; bx < 16; bx++) {
+      const tint = 1 + (rnd() - 0.5) * 0.08;
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const c = pal[Math.floor(rnd() * pal.length)], k = tint * (rnd() < 0.04 ? 0.86 : 1);
+        const i = ((by * 16 + y) * 256 + bx * 16 + x) * 4;
+        d[i] = Math.min(255, c[0] * k); d[i + 1] = Math.min(255, c[1] * k); d[i + 2] = Math.min(255, c[2] * k); d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }, 256);
   grassTex.wrapS = THREE.RepeatWrapping;
   grassTex.wrapT = THREE.RepeatWrapping;
-  grassTex.repeat.set(90, 90);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshLambertMaterial({ map: grassTex }));
+  grassTex.repeat.set(141 / 16, 141 / 16); // 1 піксель = 1/16 блоку, межі пікселів збігаються з межами блоків
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(141, 141), new THREE.MeshLambertMaterial({ map: grassTex }));
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
+  groundMesh = ground;
+
+  // Рамка вибору: тонкий чорний каркас навколо блоку під прицілом
+  selectionBox = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006, 1.006, 1.006)),
+    new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.6 })
+  );
+  selectionBox.visible = false;
+  scene.add(selectionBox);
+
+  // Рука від першої особи (власний дизайн: рукав + долоня), завжди поверх світу
+  handGroup = new THREE.Group();
+  const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.17, 0.42), mcTexMat(ctx => { mcNoise(ctx, mcRand(95), ['#2F8F9D', '#2A8290', '#3599A8'], 0, 0, 16, 16); }, { depthTest: false }));
+  sleeve.position.z = 0.12;
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.22), mcTexMat(ctx => { mcNoise(ctx, mcRand(96), ['#E0AC80', '#D9A377', '#E6B48A'], 0, 0, 16, 16); }, { depthTest: false }));
+  palm.position.z = -0.19;
+  palm.renderOrder = 20; sleeve.renderOrder = 21;
+  handGroup.add(palm, sleeve);
+  mcShade(handGroup);
+  handGroup.position.set(HAND_BASE.x, HAND_BASE.y, HAND_BASE.z);
+  handGroup.rotation.set(0.18, 0.32, 0.05);
+  handGroup.scale.setScalar(0.45);
+  camera.add(handGroup);
 
   blocksGroup = new THREE.Group();
   mobsGroup = new THREE.Group();
@@ -2850,6 +3336,7 @@ function animate3D() {
     }
   }
 
+  updateWorldVisuals();
   renderer.render(scene, camera);
 }
 
