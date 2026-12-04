@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>GoITeens — Веб-практика · Minecraft Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#FEC830;--yl:#FFF5D0;--navy:#2E43A4;--navy2:#1D2E7A;
+  --bg:#181A20;--panel:#23262F;--panel2:#2D313D;--brd:#383D4D;
+  --tx:#F3F4F6;--muted:#9CA3AF;--ok:#52A535;--ok2:#3F8427;--err:#EF4444;--accent:#3B82F6;
+  --mc-player:#0078D7;--mc-blocks:#D85E00;--mc-agent:#C48B00;--mc-loops:#107C10;--mc-mobs:#8E44AD;
+  --tr:.15s ease
+}
+html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);user-select:none;-webkit-user-select:none}
+
+/* ── DEVICE GUARD ── */
+#deviceGuard{
+  display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1D2E7A,#111827);
+  color:#fff;padding:28px;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:16px
+}
+#deviceGuard .dg-ic{font-size:56px}
+#deviceGuard h1{font-size:22px;color:#FEC830}
+#deviceGuard p{font-size:15px;line-height:1.55;max-width:360px;color:#E5E7EB}
+@media (max-width:650px){
+  #deviceGuard{display:flex}
+  #appRoot,#pinGate{display:none!important}
+}
+
+/* ── PIN GATE (STUDENT ONLY — NO MIK BYPASS) ── */
+#pinGate{
+  display:none;position:fixed;inset:0;z-index:700;background:radial-gradient(circle at top,#1E4620,#111827);
+  align-items:center;justify-content:center;padding:20px
+}
+#pinGate.on{display:flex}
+.pin-card{
+  background:#fff;color:#1A1A1A;border-radius:20px;padding:30px 28px;max-width:420px;width:100%;
+  text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)
+}
+.pin-badge{display:inline-block;background:var(--y);color:#000;font-weight:800;padding:4px 12px;border-radius:8px;font-size:13px;margin-bottom:14px}
+.pin-card h2{font-size:22px;color:#1E4620;margin-bottom:8px}
+.pin-card p{font-size:14px;color:#6E6E6E;margin-bottom:18px;line-height:1.45}
+.pin-input{
+  width:180px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;
+  letter-spacing:8px;padding:10px 14px;border:2.5px solid #CBD5E1;border-radius:12px;outline:none;margin-bottom:12px
+}
+.pin-input:focus{border-color:var(--ok)}
+.pin-err{color:var(--err);font-size:13px;font-weight:600;min-height:20px;margin-bottom:10px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--tr);white-space:nowrap}
+.btn-y{background:var(--y);color:#111}.btn-y:hover{background:#eeb81e}
+.btn-ok{background:var(--ok);color:#fff;box-shadow:0 3px 0 #2E641C}.btn-ok:hover{background:var(--ok2)}.btn-ok:active{transform:translateY(2px);box-shadow:0 1px 0 #2E641C}
+.btn-dark{background:var(--panel2);color:var(--tx);border:1.5px solid var(--brd)}.btn-dark:hover{border-color:#64748B}
+.btn-light{background:#E2E8F0;color:#1E293B}.btn-light:hover{background:#CBD5E1}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+
+/* ── MAIN LAYOUT ── */
+#appRoot{display:flex;flex-direction:column;height:100vh}
+
+/* Top bar */
+.topbar{
+  height:52px;background:#1E222B;border-bottom:2px solid #2E3440;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;flex-shrink:0;z-index:30
+}
+.tb-left{display:flex;align-items:center;gap:10px}
+.logo-pill{background:var(--y);color:#000;font-weight:800;padding:3px 9px;border-radius:7px;font-size:12.5px}
+.tb-title{font-weight:700;font-size:14px;color:#fff}
+.sync-pill{
+  display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;
+  background:rgba(82,165,53,.2);color:#A3E635;border:1px solid #4D7C0F
+}
+.sync-pill.on{display:inline-flex}
+.sync-pill.wait{background:rgba(254,200,48,.15);color:#FDE047;border-color:#A16207}
+.tb-center{display:flex;align-items:center;gap:8px}
+.mc-hud-btn{
+  background:#374151;color:#fff;border:2px solid #6B7280;border-radius:9px;padding:6px 13px;
+  font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:var(--tr)
+}
+.mc-hud-btn:hover{background:#4B5563;border-color:#9CA3AF}
+.mc-hud-btn.active{background:var(--accent);border-color:#93C5FD}
+.tb-right{display:flex;align-items:center;gap:7px}
+
+/* Step bar */
+.step-bar{
+  background:#191D24;border-bottom:1.5px solid var(--brd);padding:6px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;z-index:25
+}
+.steps-list{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+.step-pill{
+  background:var(--panel2);color:var(--muted);border:1.5px solid transparent;border-radius:99px;
+  padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:var(--tr)
+}
+.step-pill.active{background:var(--yl);color:var(--navy);border-color:var(--y);font-weight:700}
+.step-pill.done{color:#A3E635;border-color:#3F6212}
+.step-hint-box{display:flex;align-items:center;gap:8px;font-size:12px;color:#E5E7EB;flex-shrink:0;max-width:44%}
+.step-hint-box strong{color:var(--y);white-space:nowrap}
+
+/* Workspace */
+.workspace{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
+.stage-main{flex:1;position:relative;overflow:hidden;background:#87CEEB}
+
+/* ── SCREEN 1: CREATE FLAT WORLD ── */
+#worldSetupScreen{
+  position:absolute;inset:0;z-index:40;
+  background:linear-gradient(160deg,#1F2937 0%,#111827 100%);
+  display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto
+}
+#worldSetupScreen.hidden{display:none}
+.setup-card{
+  background:#2B303A;border:3px solid #4B5563;border-radius:16px;max-width:520px;width:100%;
+  padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:14px
+}
+.setup-hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3E4554;padding-bottom:12px}
+.setup-hdr h2{font-size:20px;color:#fff;display:flex;align-items:center;gap:8px}
+.setup-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#1E222B;padding:10px 14px;border-radius:10px;border:1.5px solid #374151
+}
+.setup-row label{font-size:13.5px;font-weight:700;color:#E5E7EB}
+.setup-row small{display:block;font-size:11px;color:#9CA3AF;font-weight:400;margin-top:2px}
+.setup-sel{
+  background:#374151;color:#fff;border:1.5px solid #6B7280;border-radius:8px;padding:7px 11px;
+  font-size:13px;font-weight:700;font-family:inherit;outline:none;cursor:pointer
+}
+.toggle-btn{
+  min-width:74px;padding:7px 12px;border-radius:99px;border:none;font-size:12.5px;font-weight:800;cursor:pointer;transition:var(--tr)
+}
+.toggle-btn.on{background:var(--ok);color:#fff}
+.toggle-btn.off{background:#4B5563;color:#D1D5DB}
+.setup-err{color:#FCA5A5;font-size:12.5px;font-weight:600;text-align:center;min-height:18px}
+
+/* ── SCREEN 2: 3D WORLD & CONTROLS ── */
+#threeContainer{width:100%;height:100%;cursor:grab;touch-action:none}
+#threeContainer:active{cursor:grabbing}
+.crosshair{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:18px;height:18px;pointer-events:none;z-index:8;opacity:.75
+}
+.crosshair::before,.crosshair::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}
+.crosshair::before{top:8px;left:0;width:18px;height:2px}
+.crosshair::after{top:0;left:8px;width:2px;height:18px}
+
+.world-hud-tl{
+  position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:10
+}
+.hud-pill{
+  background:rgba(17,24,39,.78);color:#fff;padding:5px 11px;border-radius:8px;
+  font-size:11.5px;font-weight:700;font-family:'IBM Plex Mono',monospace;
+  border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(4px);width:fit-content
+}
+.live-badge-3d{
+  display:none;position:absolute;top:12px;right:12px;background:rgba(22,163,74,.92);color:#fff;
+  padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:700;z-index:12;box-shadow:0 4px 12px rgba(0,0,0,.3)
+}
+.live-badge-3d.on{display:inline-flex;align-items:center;gap:5px}
+
+/* Camera Viewfinder Overlay */
+#camHudOverlay{
+  display:none;position:absolute;inset:0;pointer-events:none;z-index:11;
+  border:10px solid rgba(0,0,0,.22)
+}
+#camHudOverlay.on{display:block}
+.cam-corner{position:absolute;width:34px;height:34px;border:3px solid #FEF08A}
+.cc-tl{top:22px;left:22px;border-right:none;border-bottom:none}
+.cc-tr{top:22px;right:22px;border-left:none;border-bottom:none}
+.cc-bl{bottom:86px;left:22px;border-right:none;border-top:none}
+.cc-br{bottom:86px;right:22px;border-left:none;border-top:none}
+.cam-shutter-bar{
+  position:absolute;bottom:86px;left:50%;transform:translateX(-50%);pointer-events:auto;
+  display:flex;align-items:center;gap:10px
+}
+#camFlash{
+  display:none;position:absolute;inset:0;background:#fff;z-index:50;pointer-events:none
+}
+
+/* Minecraft Hotbar */
+.mc-hotbar{
+  display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:14;
+  background:rgba(24,26,32,.86);border:2.5px solid #4B5563;border-radius:10px;
+  padding:4px;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(4px)
+}
+.mc-hotbar.on{display:flex;align-items:center}
+.hb-slot{
+  width:46px;height:46px;background:rgba(55,65,81,.75);border:2px solid #6B7280;border-radius:7px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+  font-size:20px;position:relative;transition:var(--tr)
+}
+.hb-slot:hover{background:#4B5563}
+.hb-slot.active{border-color:#FEC830;background:rgba(254,200,48,.22);box-shadow:0 0 0 2px rgba(254,200,48,.45)}
+.hb-num{position:absolute;top:2px;left:4px;font-size:9px;font-family:'IBM Plex Mono',monospace;color:#D1D5DB;font-weight:700}
+.hb-inv-btn{
+  width:46px;height:46px;background:#374151;border:2px solid #9CA3AF;border-radius:7px;
+  color:#fff;font-size:18px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center
+}
+.hb-inv-btn span{font-size:9px;color:#FDE047}
+.hb-inv-btn:hover{background:var(--accent);border-color:#93C5FD}
+
+/* Inventory Modal */
+#invModal{
+  display:none;position:absolute;inset:0;z-index:42;background:rgba(15,18,28,.75);
+  backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px
+}
+#invModal.on{display:flex}
+.inv-card{
+  background:#2B303A;border:3px solid #6B7280;border-radius:16px;max-width:440px;width:100%;
+  padding:20px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px
+}
+.inv-hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #4B5563;padding-bottom:8px}
+.inv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inv-item{
+  background:#1E222B;border:2px solid #4B5563;border-radius:11px;padding:12px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:var(--tr);text-align:center
+}
+.inv-item:hover{border-color:var(--y);background:#282F3E;transform:translateY(-1px)}
+.inv-item.featured{border-color:var(--y);box-shadow:0 0 14px rgba(254,200,48,.3)}
+.inv-ic{font-size:28px}
+.inv-name{font-size:12px;font-weight:700}
+.inv-sub{font-size:10px;color:#9CA3AF}
+
+/* On-screen D-Pad + Fly */
+.mc-dpad{
+  position:absolute;bottom:16px;left:16px;z-index:12;
+  display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:4px
+}
+.pad-btn{
+  background:rgba(17,24,39,.58);color:#fff;border:2px solid rgba(255,255,255,.28);border-radius:10px;
+  font-size:17px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  touch-action:none;backdrop-filter:blur(3px)
+}
+.pad-btn:active,.pad-btn.pressed{background:rgba(59,130,246,.82);border-color:#93C5FD}
+.pad-empty{pointer-events:none}
+
+.mc-flypad{
+  position:absolute;bottom:16px;right:16px;z-index:12;
+  display:flex;flex-direction:column;gap:6px;align-items:center
+}
+.fly-btn{
+  width:64px;height:48px;background:rgba(17,24,39,.66);color:#fff;border:2px solid rgba(255,255,255,.32);
+  border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;line-height:1.1;touch-action:none
+}
+.fly-btn.active{background:rgba(82,165,53,.92);border-color:#A3E635;box-shadow:0 0 12px rgba(163,230,53,.5)}
+.fly-btn.fly-alt{background:rgba(37,99,235,.82);border-color:#93C5FD}
+.fly-btn:active,.fly-btn.pressed{transform:scale(.94);filter:brightness(1.18)}
+
+/* ── CHAT OVERLAY ── */
+#chatOverlay{
+  display:none;position:absolute;bottom:76px;left:50%;transform:translateX(-50%);z-index:25;
+  width:min(460px,92%);background:rgba(17,24,39,.94);border:2px solid var(--mc-player);
+  border-radius:14px;padding:12px;box-shadow:0 14px 36px rgba(0,0,0,.55);flex-direction:column;gap:8px
+}
+#chatOverlay.on{display:flex}
+.chat-log{max-height:110px;overflow-y:auto;font-size:12px;color:#D1D5DB;display:flex;flex-direction:column;gap:4px}
+.chat-msg{background:rgba(255,255,255,.07);padding:4px 8px;border-radius:6px}
+.chat-msg strong{color:var(--y)}
+.chat-row{display:flex;gap:6px}
+.chat-input{
+  flex:1;background:#111827;color:#fff;border:1.5px solid #4B5563;border-radius:8px;
+  padding:9px 12px;font-size:14px;font-weight:600;font-family:inherit;outline:none
+}
+.chat-input:focus{border-color:var(--y)}
+.chat-hints{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:var(--muted)}
+.chat-chip{
+  background:#374151;color:#FDE047;border:none;border-radius:6px;padding:3px 8px;
+  font-size:11.5px;font-weight:700;cursor:pointer;font-family:'IBM Plex Mono',monospace
+}
+.chat-chip:hover{background:#4B5563}
+
+/* ── SCREEN 3: MAKECODE CODE BUILDER OVERLAY ── */
+#codeOverlay{
+  display:none;position:absolute;inset:0;z-index:35;background:#E5E7EB;color:#111;flex-direction:column
+}
+#codeOverlay.on{display:flex}
+.cb-top{
+  height:46px;background:#1E293B;color:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;flex-shrink:0;border-bottom:2px solid #0F172A
+}
+.cb-top-title{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.cb-body{flex:1;display:flex;min-height:0;overflow:hidden}
+
+.cb-drawers{
+  width:132px;background:#272B36;border-right:1.5px solid #111827;
+  display:flex;flex-direction:column;padding:8px 6px;gap:6px;flex-shrink:0
+}
+.drawer-btn{
+  border:none;border-radius:8px;padding:10px 8px;color:#fff;font-size:12.5px;font-weight:700;
+  cursor:pointer;text-align:left;display:flex;align-items:center;gap:7px;opacity:.82;transition:var(--tr);font-family:inherit
+}
+.drawer-btn:hover{opacity:1}
+.drawer-btn.active{opacity:1;box-shadow:inset 4px 0 0 #fff,0 2px 8px rgba(0,0,0,.35)}
+.dr-player{background:var(--mc-player)}
+.dr-blocks{background:var(--mc-blocks)}
+.dr-agent{background:var(--mc-agent)}
+.dr-loops{background:var(--mc-loops)}
+.dr-mobs{background:var(--mc-mobs)}
+
+.cb-tray{
+  width:246px;background:#333845;border-right:2px solid #1F232C;
+  padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex-shrink:0;transition:var(--tr)
+}
+.cb-tray.trash-over{background:#5C1D24;border-color:#EF4444}
+.tray-tip{font-size:11px;color:#CBD5E1;line-height:1.35;margin-bottom:2px}
+.tray-item{
+  border-radius:9px;padding:9px 10px;color:#fff;font-size:12px;font-weight:700;cursor:grab;
+  border-bottom:3px solid rgba(0,0,0,.32);display:flex;flex-direction:column;gap:3px;touch-action:none;transition:var(--tr)
+}
+.tray-item:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.tray-item small{font-size:10.5px;font-weight:500;opacity:.9}
+
+.cb-canvas{
+  flex:1;background:#D6DAE0;
+  background-image:radial-gradient(#B0B7C3 1.3px,transparent 1.3px);background-size:20px 20px;
+  padding:16px;overflow-y:auto;position:relative;display:flex;flex-direction:column;gap:14px
+}
+.cb-canvas-hint{
+  font-size:12px;color:#475569;font-weight:600;background:rgba(255,255,255,.82);
+  padding:7px 12px;border-radius:8px;border:1px solid #CBD5E1;width:fit-content
+}
+
+.hat-box{
+  background:rgba(0,120,215,.1);border:2.5px solid var(--mc-player);border-radius:14px;
+  max-width:660px;width:100%;box-shadow:0 6px 18px rgba(0,0,0,.12);transition:var(--tr)
+}
+.hat-box.selected{box-shadow:0 0 0 3px rgba(254,200,48,.85),0 8px 20px rgba(0,0,0,.16)}
+.hat-box.drop-over{background:rgba(0,120,215,.22);border-style:dashed}
+.hat-head{
+  background:var(--mc-player);color:#fff;padding:8px 12px;border-radius:11px 11px 0 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.hat-head-l{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.hat-cmd-input{
+  background:#fff;color:#111;border:none;border-radius:99px;padding:4px 11px;width:110px;
+  font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:800;outline:none;text-align:center
+}
+.hat-slots{padding:10px;display:flex;flex-direction:column;gap:7px;min-height:66px}
+.slot-empty{
+  border:2px dashed #94A3B8;border-radius:8px;padding:14px;text-align:center;
+  font-size:12px;color:#475569;font-weight:600
+}
+
+.blk{
+  border-radius:9px;padding:8px 10px;color:#fff;border-bottom:3px solid rgba(0,0,0,.3);
+  display:flex;flex-direction:column;gap:6px;cursor:grab;touch-action:none;transition:transform .12s ease,box-shadow .12s ease
+}
+.blk.drop-over{box-shadow:0 -4px 0 #FEC830,0 4px 12px rgba(0,0,0,.25)}
+.blk-blocks{background:var(--mc-blocks)}
+.blk-agent{background:var(--mc-agent)}
+.blk-loop{background:var(--mc-loops)}
+.blk-mobs{background:var(--mc-mobs)}
+.blk-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700}
+.blk-acts{display:flex;gap:3px}
+.blk-btn{
+  background:rgba(0,0,0,.22);border:none;color:#fff;border-radius:6px;padding:3px 7px;
+  font-size:11.5px;font-weight:700;cursor:pointer
+}
+.blk-btn:hover{background:rgba(0,0,0,.45)}
+.blk-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.blk-sel{
+  background:#fff;color:#111;border:none;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;font-family:inherit
+}
+
+.coord-box{
+  display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.22);padding:3px 6px;border-radius:8px
+}
+.c-lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.9}
+.num-step{display:inline-flex;align-items:center;background:#fff;border-radius:6px;overflow:hidden}
+.ns-btn{
+  border:none;background:#E2E8F0;color:#111;width:20px;height:24px;font-weight:800;font-size:13px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center
+}
+.ns-btn:hover{background:#CBD5E1}
+.ns-in{
+  width:30px;height:24px;border:none;text-align:center;font-family:'IBM Plex Mono',monospace;
+  font-size:12px;font-weight:800;color:#111;outline:none
+}
+
+.loop-inner{
+  background:rgba(0,0,0,.18);border:1.5px dashed rgba(255,255,255,.45);border-radius:8px;
+  padding:8px;display:flex;flex-direction:column;gap:6px;min-height:54px;margin-top:2px;transition:var(--tr)
+}
+.loop-inner.drop-over{background:rgba(254,200,48,.28);border-color:#FEF08A;box-shadow:inset 0 0 0 2px #FEF08A}
+.loop-empty{font-size:11.5px;opacity:.9;text-align:center;padding:8px 6px}
+
+.cb-play-fab{
+  position:sticky;bottom:10px;align-self:flex-end;margin-top:auto;
+  background:var(--ok);color:#fff;border:3px solid #fff;border-radius:99px;
+  padding:11px 22px;font-size:14.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:8px;z-index:10
+}
+.cb-play-fab:hover{background:var(--ok2);transform:scale(1.03)}
+
+#dragGhost{
+  display:none;position:fixed;z-index:9999;pointer-events:none;
+  padding:8px 12px;border-radius:9px;color:#fff;font-size:12px;font-weight:700;
+  box-shadow:0 12px 28px rgba(0,0,0,.45);opacity:.92;transform:translate(-50%,-50%)
+}
+
+/* ── MIK PRESENTER DOCK (RIGHT) ── */
+.mik-dock{
+  display:none;width:304px;background:var(--panel);border-left:1.5px solid var(--brd);
+  flex-direction:column;flex-shrink:0;overflow-y:auto;padding:12px;gap:10px;z-index:45
+}
+.mik-dock.on{display:flex}
+.mik-pin-box{
+  background:linear-gradient(135deg,#1D2E7A,#2E43A4);border:1.5px solid #60A5FA;border-radius:12px;padding:11px;
+  display:flex;flex-direction:column;gap:8px
+}
+.mik-pin-row{display:flex;align-items:center;justify-content:space-between}
+.mik-pin-code{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:800;color:var(--y);letter-spacing:3px}
+.mik-conn-status{
+  font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;text-align:center;
+  background:rgba(0,0,0,.28);color:#FDE047
+}
+.mik-conn-status.live{background:rgba(22,163,74,.28);color:#86EFAC;border:1px solid #22C55E}
+.mik-say{
+  background:#FFF5D0;color:#2D1B00;border-left:4px solid var(--y);border-radius:0 9px 9px 0;
+  padding:10px 11px;font-size:12.2px;line-height:1.48;font-weight:500
+}
+.mik-intro{
+  font-weight:700;color:#7C2D12;margin-bottom:6px;display:block;font-style:italic
+}
+.mik-say ol{padding-left:16px;margin-top:4px;display:flex;flex-direction:column;gap:4px}
+.mik-say li strong{color:#1D2E7A}
+.mik-watch{background:var(--panel2);border:1px solid var(--brd);border-radius:9px;padding:9px;font-size:11.8px;line-height:1.45;color:#D1D5DB}
+.mik-step-nav{display:flex;gap:6px;margin-top:4px}
+
+/* ── SAVE MODAL (IPAD GALLERY) ── */
+#saveModal{
+  display:none;position:fixed;inset:0;z-index:800;background:rgba(15,18,28,.82);
+  backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px
+}
+#saveModal.on{display:flex}
+.save-card{
+  background:#fff;color:#1A1A1A;border-radius:20px;padding:24px;max-width:430px;width:100%;
+  text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:12px
+}
+.save-card h2{font-size:20px;color:#1E4620}
+.save-preview{
+  width:280px;height:180px;border-radius:12px;border:2px solid #E2E8F0;object-fit:cover;background:#87CEEB;
+  -webkit-touch-callout:default!important;user-select:auto;-webkit-user-select:auto
+}
+.save-tip{font-size:12.5px;color:#475569;line-height:1.45;background:#F1F5F9;padding:10px 12px;border-radius:10px;width:100%}
+.save-btns{display:flex;flex-direction:column;gap:8px;width:100%}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;
+  border:1.5px solid var(--y);padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;
+  z-index:999;display:none;box-shadow:0 10px 25px rgba(0,0,0,.45);max-width:90%;text-align:center
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ DEVICE GUARD ═══ -->
+<div id="deviceGuard">
+  <div class="dg-ic">💻 📱</div>
+  <h1>Відкрийте практику на комп'ютері або планшеті</h1>
+  <p>Minecraft Education (3D-світ + Конструктор коду MakeCode) потребує великого екрана.</p>
+  <p style="font-size:13px;color:#9CA3AF">Якщо ви на планшеті — поверніть його горизонтально 🔄</p>
+</div>
+
+<!-- ═══ PIN GATE (STUDENT ONLY) ═══ -->
+<div id="pinGate">
+  <div class="pin-card">
+    <div class="pin-badge">GoITeens · Пробна практика</div>
+    <h2>⛏️ Minecraft Education</h2>
+    <p id="pinSubtitle">Введи 4-значний код доступу, який продиктував твій викладач GoITeens:</p>
+    <input type="tel" maxlength="4" class="pin-input" id="pinInput" placeholder="••••" oninput="if(this.value.length===4)verifyPin()">
+    <div class="pin-err" id="pinErr"></div>
+    <button class="btn btn-ok" style="width:100%;padding:12px" onclick="verifyPin()">Увійти у світ Minecraft →</button>
+  </div>
+</div>
+
+<!-- ═══ SAVE PHOTO MODAL (IPAD GALLERY) ═══ -->
+<div id="saveModal" onclick="if(event.target===this)closeSaveModal()">
+  <div class="save-card">
+    <h2>📸 Знімок з Фотоапарата готовий!</h2>
+    <img id="savePreviewImg" class="save-preview" src="" alt="Minecraft">
+    <div class="save-tip">
+      💡 <strong>Щоб зберегти в Галерею (Фото):</strong> натисни зелену кнопку нижче → обери <strong>«Зберегти зображення»</strong> (або затисни фото пальцем → «Зберегти у Фото»).
+    </div>
+    <div class="save-btns">
+      <button class="btn btn-ok" style="padding:12px;font-size:14px" id="btnNativeShare" onclick="shareToGallery()">📸 Зберегти в Галерею</button>
+      <button class="btn btn-light" style="padding:10px" onclick="forceFileDownload()">💾 Завантажити як файл PNG</button>
+      <button class="btn btn-light" style="padding:8px;font-size:12px" onclick="closeSaveModal()">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<div id="dragGhost"></div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="appRoot">
+  <div class="topbar">
+    <div class="tb-left">
+      <span class="logo-pill">GoITeens</span>
+      <span class="tb-title">⛏️ Minecraft Education</span>
+      <span class="sync-pill" id="studentSyncPill">🟢 Зв'язок з викладачем</span>
+    </div>
+
+    <div class="tb-center" id="worldHudBtns" style="visibility:hidden">
+      <button class="mc-hud-btn" id="btnChatToggle" onclick="toggleChat()">💬 Чат</button>
+      <button class="mc-hud-btn" id="btnCodeToggle" onclick="toggleCodeBuilder()">🤖 Конструктор коду</button>
+      <button class="mc-hud-btn" id="btnInvTop" onclick="toggleInventory()">🎒 Інвентар</button>
+    </div>
+
+    <div class="tb-right">
+      <button class="btn btn-dark btn-sm" id="btnClearTop" style="visibility:hidden" onclick="clearWorld(true)">🧹 Очистити світ</button>
+    </div>
+  </div>
+
+  <!-- 8-Step Quest Progress Bar -->
+  <div class="step-bar">
+    <div class="steps-list" id="stepsList"></div>
+    <div class="step-hint-box" id="stepHintBox"></div>
+  </div>
+
+  <div class="workspace">
+    <!-- MAIN STAGE -->
+    <div class="stage-main">
+
+      <!-- 1. CREATE FLAT WORLD SCREEN -->
+      <div id="worldSetupScreen">
+        <div class="setup-card">
+          <div class="setup-hdr">
+            <h2>🌍 Створити новий світ</h2>
+            <span style="font-size:11.5px;color:var(--y);font-weight:700">Minecraft Education</span>
+          </div>
+
+          <div class="setup-row">
+            <div><label>Режим гри</label><small>Для будівництва кодом потрібен «Творчий»</small></div>
+            <select class="setup-sel" id="setMode" onchange="syncSetupToMik();saveLocalState()">
+              <option value="survival">Виживання</option>
+              <option value="creative">Творчий</option>
+            </select>
+          </div>
+
+          <div class="setup-row">
+            <div><label>Складність</label><small>Щоб не заважали монстри — обирай «Мирно»</small></div>
+            <select class="setup-sel" id="setDiff" onchange="syncSetupToMik();saveLocalState()">
+              <option value="normal">Звичайна</option>
+              <option value="peaceful">Мирно</option>
+            </select>
+          </div>
+
+          <div class="setup-row">
+            <div><label>Тип світу</label><small>Для першого будиночка обирай «Плоский»</small></div>
+            <select class="setup-sel" id="setType" onchange="syncSetupToMik();saveLocalState()">
+              <option value="infinite">Нескінченний</option>
+              <option value="flat">Плоский</option>
+            </select>
+          </div>
+
+          <div class="setup-row">
+            <div><label>☀️ Чити: Завжди день</label><small>Щоб не настала ніч під час будівництва</small></div>
+            <button class="toggle-btn off" id="togDay" onclick="toggleSetupOpt('day')">ВИМК</button>
+          </div>
+
+          <div class="setup-row">
+            <div><label>🌧️ Погодний цикл</label><small>Вимкни, щоб не заважав дощ</small></div>
+            <button class="toggle-btn on" id="togWeather" onclick="toggleSetupOpt('weather')">УВІМК</button>
+          </div>
+
+          <div class="setup-err" id="setupErr"></div>
+          <button class="btn btn-ok" style="width:100%;padding:13px;font-size:15px" onclick="startWorld()">▶ Грати</button>
+        </div>
+      </div>
+
+      <!-- 2. 3D WORLD -->
+      <div id="threeContainer"></div>
+      <div class="crosshair" id="crosshair" style="display:none"></div>
+      <div id="camFlash"></div>
+
+      <!-- Camera Viewfinder HUD -->
+      <div id="camHudOverlay">
+        <div class="cam-corner cc-tl"></div>
+        <div class="cam-corner cc-tr"></div>
+        <div class="cam-corner cc-bl"></div>
+        <div class="cam-corner cc-br"></div>
+        <div class="cam-shutter-bar">
+          <button class="btn btn-y" style="padding:11px 22px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.5)" onclick="snapCameraPhoto()">📷 Зробити фото!</button>
+        </div>
+      </div>
+
+      <div class="world-hud-tl" id="worldHudInfo" style="display:none">
+        <div class="hud-pill" id="posHud">Позиція: 5, 0, 13</div>
+        <div class="hud-pill" id="flyHud" style="font-size:10.5px;opacity:.92">WASD — рух · ✈️ Політ + ⬆️/⬇️ (або Пробіл/Shift) — висота · E — Інвентар</div>
+      </div>
+      <div class="live-badge-3d" id="liveBadge3d">🔴 Екран учня LIVE</div>
+
+      <!-- On-screen D-Pad -->
+      <div class="mc-dpad" id="mcDpad" style="display:none">
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="fwd">▲</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="left">◀</button>
+        <button class="pad-btn" style="font-size:11px;opacity:.65" onclick="resetLook()" title="Вирівняти погляд">👁️</button>
+        <button class="pad-btn" data-key="right">▶</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="back">▼</button>
+        <div class="pad-empty"></div>
+      </div>
+
+      <!-- Hotbar -->
+      <div class="mc-hotbar" id="mcHotbar"></div>
+
+      <!-- On-screen Fly Controls -->
+      <div class="mc-flypad" id="mcFlypad" style="display:none">
+        <button class="fly-btn fly-alt" id="btnFlyUp" data-key="up" style="display:none">⬆️<span>Вище</span></button>
+        <button class="fly-btn" id="btnFlyToggle" onclick="toggleFlyMode()">✈️<span>Політ</span></button>
+        <button class="fly-btn fly-alt" id="btnFlyDown" data-key="down" style="display:none">⬇️<span>Нижче</span></button>
+      </div>
+
+      <!-- INVENTORY MODAL -->
+      <div id="invModal" onclick="if(event.target===this)toggleInventory(false)">
+        <div class="inv-card">
+          <div class="inv-hdr">
+            <h3>🎒 Інвентар Minecraft Education</h3>
+            <button class="btn btn-dark btn-sm" onclick="toggleInventory(false)">✕</button>
+          </div>
+          <p style="font-size:12px;color:#CBD5E1">Натисни на предмет, щоб взяти його в руку (у слот інвентарю):</p>
+          <div class="inv-grid">
+            <div class="inv-item featured" onclick="equipItem('camera','📷','Фотоапарат')">
+              <span class="inv-ic">📷</span>
+              <span class="inv-name">Фотоапарат</span>
+              <span class="inv-sub">Зробити фото світу</span>
+            </div>
+            <div class="inv-item" onclick="equipItem('hand','✋','Порожня рука')">
+              <span class="inv-ic">✋</span>
+              <span class="inv-name">Порожня рука</span>
+              <span class="inv-sub">Звичайний режим</span>
+            </div>
+            <div class="inv-item" onclick="equipItem('pickaxe','⛏️','Алмазне кайло')">
+              <span class="inv-ic">⛏️</span>
+              <span class="inv-name">Алмазне кайло</span>
+              <span class="inv-sub">Класика Minecraft</span>
+            </div>
+            <div class="inv-item" onclick="equipItem('daisy','🌼','Ромашка')">
+              <span class="inv-ic">🌼</span>
+              <span class="inv-name">Ромашка</span>
+              <span class="inv-sub">Квітка для Агента</span>
+            </div>
+            <div class="inv-item" onclick="equipItem('bone','🦴','Кісточка')">
+              <span class="inv-ic">🦴</span>
+              <span class="inv-name">Кісточка</span>
+              <span class="inv-sub">Для песика</span>
+            </div>
+            <div class="inv-item" onclick="equipItem('fish','🐟','Рибка')">
+              <span class="inv-ic">🐟</span>
+              <span class="inv-name">Рибка</span>
+              <span class="inv-sub">Для котика</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT OVERLAY -->
+      <div id="chatOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12.5px;font-weight:700;color:#93C5FD">💬 Чат Minecraft (введи назву команди)</span>
+          <button class="btn btn-dark btn-sm" onclick="toggleChat(false)">✕</button>
+        </div>
+        <div class="chat-log" id="chatLog">
+          <div class="chat-msg">Система: <strong>Напиши команду з Конструктора коду та натисни Enter!</strong></div>
+        </div>
+        <div class="chat-hints" id="chatHints"></div>
+        <div class="chat-row">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Наприклад: агент, квіти, дім, меблі..." onkeydown="if(event.key==='Enter')sendChatCommand()">
+          <button class="btn btn-ok" onclick="sendChatCommand()">Надіслати</button>
+        </div>
+      </div>
+
+      <!-- 3. MAKECODE CODE BUILDER OVERLAY -->
+      <div id="codeOverlay">
+        <div class="cb-top">
+          <div class="cb-top-title">🤖 Конструктор коду (MakeCode) — Проєкт «Мій світ»</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-dark btn-sm" onclick="toggleCodeBuilder(false)">✕ Закрити</button>
+          </div>
+        </div>
+        <div class="cb-body">
+          <div class="cb-drawers">
+            <button class="drawer-btn dr-player active" id="dr-player" onclick="selectDrawer('player')">🟦 Гравець</button>
+            <button class="drawer-btn dr-blocks" id="dr-blocks" onclick="selectDrawer('blocks')">🟧 Блоки</button>
+            <button class="drawer-btn dr-agent" id="dr-agent" onclick="selectDrawer('agent')">🟨 Агент</button>
+            <button class="drawer-btn dr-loops" id="dr-loops" onclick="selectDrawer('loops')">🟩 Цикли</button>
+            <button class="drawer-btn dr-mobs" id="dr-mobs" onclick="selectDrawer('mobs')">🟣 Моби</button>
+          </div>
+
+          <div class="cb-tray" id="cbTray"></div>
+
+          <div class="cb-canvas" id="cbCanvas">
+            <div class="cb-canvas-hint">🧩 Перетягуй пазлики вільно: вгору/вниз, усередину зеленого циклу, між командами — або ліворуч на панель, щоб видалити!</div>
+            <div id="hatsContainer" style="display:flex;flex-direction:column;gap:14px"></div>
+            <button class="cb-play-fab" onclick="compileAndReturn()">▶ Завантажити у світ</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT DOCK: MIK PRESENTER PANEL -->
+    <div class="mik-dock" id="mikDock">
+      <div class="mik-pin-box">
+        <div class="mik-pin-row">
+          <span style="font-size:11px;font-weight:700;color:#BFDBFE">PIN-КОД (діє 2 год):</span>
+          <span class="mik-pin-code" id="mikPinDisplay">----</span>
+        </div>
+        <div class="mik-conn-status" id="mikConnStatus">⏳ Створюємо кімнату…</div>
+        <button class="btn btn-y btn-sm" style="width:100%" onclick="copyStudentLink()">📋 Скопіювати посилання для учня</button>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:2px" id="mikStepTitle">Крок 1 з 8</div>
+      <div class="mik-say" id="mikSayBox"></div>
+      <div class="mik-watch" id="mikWatchBox"></div>
+
+      <div class="mik-step-nav">
+        <button class="btn btn-dark btn-sm" style="flex:1" onclick="changeStep(-1)">← Назад</button>
+        <button class="btn btn-ok btn-sm" style="flex:1" onclick="changeStep(1)">Далі →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   1. DYNAMIC 2-HOUR PIN + SECRET MIK KEY + PEERJS LIVE SYNC
+═══════════════════════════════════════════════════════════ */
+const MIK_SECRET_KEY = 'goit2026';
+const STORAGE_KEY = 'goiteens_mce_state_v5';
+const STORAGE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+
+function getPinForHourOffset(offsetHours) {
+  const d = new Date(Date.now() + offsetHours * 3600 * 1000);
+  const seed = d.getUTCFullYear() * 1000000 + (d.getUTCMonth() + 1) * 10000 + d.getUTCDate() * 100 + d.getUTCHours();
+  const hash = Math.abs((seed * 2654435761) ^ 0x5A3C91) % 9000 + 1000;
+  return String(hash);
+}
+function isValidPin(code) {
+  const clean = String(code || '').trim();
+  if (!/^\d{4}$/.test(clean)) return false;
+  return clean === getPinForHourOffset(0) || clean === getPinForHourOffset(-1);
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+let isMikMode = urlParams.get('mik') === MIK_SECRET_KEY;
+let roomParam = urlParams.get('room') || '';
+
+let peer = null;
+let activeConn = null;
+let mikRoomId = '';
+let worldStarted = false;
+
+function initMikPeer() {
+  if (typeof Peer === 'undefined') return;
+  const pin = getPinForHourOffset(0);
+  mikRoomId = 'goitmce-' + pin + '-' + Math.random().toString(36).slice(2, 6);
+  peer = new Peer(mikRoomId);
+
+  peer.on('open', () => {
+    const st = document.getElementById('mikConnStatus');
+    st.textContent = '🟡 Очікуємо підключення учня…';
+    st.classList.remove('live');
+  });
+
+  peer.on('connection', (conn) => {
+    activeConn = conn;
+    conn.on('open', () => {
+      const st = document.getElementById('mikConnStatus');
+      st.textContent = '🟢 Учень підключений (LIVE)';
+      st.classList.add('live');
+      showToast('🎉 Учень підключився! Ви бачите його налаштування, світ і код у реальному часі.');
+      conn.send({ type: 'step', step: curStep });
+    });
+
+    conn.on('data', (data) => {
+      if (!data) return;
+      document.getElementById('liveBadge3d').classList.add('on');
+      if (data.type === 'setupSync') {
+        applySetupFromRemote(data);
+      } else if (data.type === 'fullRestore') {
+        applyFullRestoreFromRemote(data);
+      } else if (data.type === 'worldStart') {
+        enterWorldView(false);
+      } else if (data.type === 'clearWorld') {
+        clearWorld(false);
+      } else if (data.type === 'codeSync') {
+        hats = data.hats || [];
+        renderCodeCanvas();
+        if (typeof data.codeOpen === 'boolean') toggleCodeBuilder(data.codeOpen, true);
+      } else if (data.type === 'chatExec' && data.cmd) {
+        if (data.player) {
+          player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+          player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+        }
+        executeChatCommand(data.cmd, false);
+      } else if (data.type === 'posSync' && data.player) {
+        player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+        player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+      }
+    });
+
+    conn.on('close', () => {
+      const st = document.getElementById('mikConnStatus');
+      st.textContent = '🟡 Учень відключився';
+      st.classList.remove('live');
+      document.getElementById('liveBadge3d').classList.remove('on');
+    });
+  });
+}
+
+function initStudentPeer(targetRoomId) {
+  if (!targetRoomId || typeof Peer === 'undefined') return;
+  const pill = document.getElementById('studentSyncPill');
+  pill.className = 'sync-pill on wait';
+  pill.textContent = '🟡 Підключення до викладача…';
+
+  peer = new Peer();
+  peer.on('open', () => {
+    const conn = peer.connect(targetRoomId, { reliable: true });
+    activeConn = conn;
+    conn.on('open', () => {
+      pill.className = 'sync-pill on';
+      pill.textContent = '🟢 Зв\'язок з викладачем';
+      if (worldStarted) {
+        sendToMik({
+          type: 'fullRestore',
+          worldStarted: true,
+          hats,
+          blocks: serializeWorldBlocks(),
+          mobs: friendlyMobs.map(m => ({ kind: m.kind, x: m.homeX, z: m.homeZ })),
+          player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
+          agent: { x: agent.x, y: agent.y, z: agent.z, yaw: agent.yaw, heldItem: agent.heldItem, spawned: agent.spawned }
+        });
+      } else {
+        syncSetupToMik();
+      }
+    });
+    conn.on('data', (data) => {
+      if (data && data.type === 'step' && typeof data.step === 'number') {
+        goStep(data.step, true);
+        showToast(`👉 Викладач перейшов на Крок ${data.step + 1}: ${STEPS[data.step].title}`);
+      }
+    });
+    conn.on('close', () => {
+      pill.className = 'sync-pill on wait';
+      pill.textContent = '🟡 Викладач відключився';
+    });
+  });
+}
+
+function sendToMik(payload) {
+  if (isMikMode || !activeConn || !activeConn.open) return;
+  try { activeConn.send(payload); } catch (e) {}
+}
+
+function initAccess() {
+  if (isMikMode) {
+    document.getElementById('mikDock').classList.add('on');
+    document.getElementById('mikPinDisplay').textContent = getPinForHourOffset(0);
+    renderStepUI();
+    initMikPeer();
+    return;
+  }
+  const urlPin = urlParams.get('pin');
+  if (urlPin) {
+    if (isValidPin(urlPin)) {
+      document.getElementById('pinGate').classList.remove('on');
+      restoreLocalState();
+      if (roomParam) initStudentPeer(roomParam);
+      return;
+    } else {
+      document.getElementById('pinSubtitle').textContent = 'Час пробної сесії вичерпано — зверніться до вашого менеджера GoITeens або введіть новий 4-значний код:';
+    }
+  }
+  document.getElementById('pinGate').classList.add('on');
+}
+
+function verifyPin() {
+  const val = document.getElementById('pinInput').value.trim();
+  if (isValidPin(val)) {
+    document.getElementById('pinGate').classList.remove('on');
+    restoreLocalState();
+    showToast('🎉 Ласкаво просимо у Minecraft Education!');
+    if (roomParam) initStudentPeer(roomParam);
+  } else {
+    document.getElementById('pinErr').textContent = 'Невірний або застарілий код. Перевір цифри!';
+  }
+}
+
+function copyStudentLink() {
+  const pin = getPinForHourOffset(0);
+  const roomPart = mikRoomId ? ('&room=' + encodeURIComponent(mikRoomId)) : '';
+  const link = window.location.origin + window.location.pathname + '?pin=' + pin + roomPart;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => showToast(`✅ Посилання з кодом ${pin} скопійовано! Кидайте в чат Meet.`));
+  } else {
+    prompt('Скопіюйте посилання для учня:', link);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 3600);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   1B. BROWSER AUTO-SAVE (2 HOURS — PROTECTION FROM ACCIDENTAL BACK)
+═══════════════════════════════════════════════════════════ */
+function serializeWorldBlocks() {
+  const arr = [];
+  worldBlocks.forEach((b, key) => {
+    const [x, y, z] = key.split(',').map(Number);
+    arr.push([x, y, z, b.mat, !!b.open]);
+  });
+  return arr;
+}
+
+let saveTimer = null;
+function saveLocalState(immediate) {
+  if (isMikMode) return;
+  const doSave = () => {
+    try {
+      const payload = {
+        savedAt: Date.now(),
+        worldStarted,
+        curStep,
+        setup: {
+          mode: document.getElementById('setMode').value,
+          diff: document.getElementById('setDiff').value,
+          worldType: document.getElementById('setType').value,
+          day: setupState.day,
+          weather: setupState.weather
+        },
+        hats,
+        blocks: serializeWorldBlocks(),
+        mobs: friendlyMobs.map(m => ({ kind: m.kind, x: m.homeX, z: m.homeZ })),
+        player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, flying: player.flying },
+        agent: { x: agent.x, y: agent.y, z: agent.z, yaw: agent.yaw, heldItem: agent.heldItem, spawned: agent.spawned },
+        hotbar,
+        activeSlot
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  };
+  if (immediate) {
+    clearTimeout(saveTimer);
+    doSave();
+  } else {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 250);
+  }
+}
+
+function restoreLocalState() {
+  if (isMikMode) return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || !data.savedAt || (Date.now() - data.savedAt > STORAGE_TTL_MS)) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    if (data.setup) applySetupFromRemote(data.setup);
+    if (Array.isArray(data.hats) && data.hats.length) {
+      hats = data.hats;
+      renderCodeCanvas();
+    }
+    if (typeof data.curStep === 'number') {
+      curStep = Math.max(0, Math.min(STEPS.length - 1, data.curStep));
+      renderStepUI();
+    }
+    if (Array.isArray(data.hotbar)) {
+      for (let i = 0; i < hotbar.length; i++) hotbar[i] = data.hotbar[i] || null;
+      activeSlot = typeof data.activeSlot === 'number' ? data.activeSlot : 0;
+    }
+    if (data.player) {
+      player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+      player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+      player.flying = !!data.player.flying;
+    }
+    if (data.agent) {
+      Object.assign(agent, data.agent);
+      if (agent.spawned && agentMesh) {
+        agentMesh.visible = true;
+        updateAgentMesh();
+      }
+    }
+    if (Array.isArray(data.blocks)) {
+      data.blocks.forEach(([x, y, z, mat, isOpen]) => {
+        setWorldBlock(x, y, z, mat);
+        if (isOpen && (mat === 'door' || mat === 'door_top')) {
+          const b = worldBlocks.get(`${x},${y},${z}`);
+          if (b) {
+            b.open = true;
+            b.mesh.rotation.y = Math.PI / 2;
+            b.mesh.position.x = x - 0.4;
+            b.mesh.position.z = z - 0.4;
+          }
+        }
+      });
+    }
+    if (Array.isArray(data.mobs)) {
+      data.mobs.forEach(m => spawnFriendlyMob(m.kind || 'dog', m.x, m.z));
+    }
+    if (data.worldStarted) {
+      enterWorldView(false);
+      if (player.flying) {
+        document.getElementById('btnFlyToggle').classList.add('active');
+        document.getElementById('btnFlyUp').style.display = 'flex';
+        document.getElementById('btnFlyDown').style.display = 'flex';
+      }
+      showToast('💾 Відновлено твій збережений світ і код!');
+    }
+  } catch (e) {}
+}
+
+function applyFullRestoreFromRemote(data) {
+  if (data.worldStarted) enterWorldView(false);
+  clearWorld(false);
+  if (Array.isArray(data.hats)) { hats = data.hats; renderCodeCanvas(); }
+  if (Array.isArray(data.blocks)) {
+    data.blocks.forEach(([x, y, z, mat, isOpen]) => {
+      setWorldBlock(x, y, z, mat);
+      if (isOpen && (mat === 'door' || mat === 'door_top')) {
+        const b = worldBlocks.get(`${x},${y},${z}`);
+        if (b) {
+          b.open = true;
+          b.mesh.rotation.y = Math.PI / 2;
+          b.mesh.position.x = x - 0.4;
+          b.mesh.position.z = z - 0.4;
+        }
+      }
+    });
+  }
+  if (Array.isArray(data.mobs)) data.mobs.forEach(m => spawnFriendlyMob(m.kind || 'dog', m.x, m.z));
+  if (data.player) {
+    player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+    player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+  }
+  if (data.agent) {
+    Object.assign(agent, data.agent);
+    if (agentMesh) { agentMesh.visible = !!agent.spawned; updateAgentMesh(); }
+  }
+}
+
+window.addEventListener('pagehide', () => saveLocalState(true));
+window.addEventListener('beforeunload', () => saveLocalState(true));
+
+/* ═══════════════════════════════════════════════════════════
+   2. 8-STEP LESSON SCENARIO (VARIANT 1: AGENT -> FLOWERS -> HOUSE -> FURNITURE)
+═══════════════════════════════════════════════════════════ */
+const STEPS = [
+  {
+    title: '1. Плоский світ',
+    shortHint: 'Налаштуй: Творчий · Мирно · Плоский · Завжди день (УВІМК) · Погодний цикл (ВИМК) → ▶ Грати!',
+    sayHtml: `<span class="mik-intro">«Сьогодні ти станеш справжнім програмістом у Minecraft — створиш робота-помічника, клумбу, великий будинок мрії з меблями й улюбленця! Спочатку підготуємо ідеальний світ:»</span>
+      <ol>
+        <li>Режим гри → обери <strong>Творчий</strong>.</li>
+        <li>Складність → обери <strong>Мирно</strong>.</li>
+        <li>Тип світу → обери <strong>Плоский</strong>.</li>
+        <li><strong>Завжди день</strong> → натисни <strong>УВІМК</strong>.</li>
+        <li><strong>Погодний цикл</strong> → натисни <strong>ВИМК</strong>.</li>
+        <li>Натисни зелену кнопку <strong>▶ Грати</strong>.</li>
+      </ol>`,
+    watch: 'Ви бачите перемикання налаштувань учня LIVE! Агента на карті ще немає — так і має бути.'
+  },
+  {
+    title: '2. Прогулянка й політ',
+    shortHint: 'Покрути камерою, побігай до коника і спробуй ✈️ Політ (кнопка Політ + ⬆️ Вище / ⬇️ Нижче або Пробіл/Shift)!',
+    sayHtml: `<span class="mik-intro">«Круто, ти у своєму плоскому світі! Давай розімнемося і навчимося літати, як справжні будівники:»</span>
+      <ol>
+        <li>Покрути екраном (мишкою або пальцем) — знайди коника на полі.</li>
+        <li>Побігай уперед-назад (клавіші <strong>W A S D</strong> або джойстик зліва).</li>
+        <li>Натисни кнопку <strong>✈️ Політ</strong> справа — і затисни синю кнопку <strong>⬆️ Вище</strong> (або <strong>Пробіл</strong> на ПК), щоб піднятися в небо!</li>
+        <li>Натисни <strong>⬇️ Нижче</strong> (або <strong>Shift</strong>), а потім ще раз <strong>✈️ Політ</strong>, щоб приземлитись.</li>
+      </ol>`,
+    watch: 'Зверни увагу учня на 3 кнопки зверху: 💬 Чат, 🤖 Конструктор коду та 🎒 Інвентар.'
+  },
+  {
+    title: '3. Агент «агент»',
+    shortHint: '🤖 Код → зміни "run" на "агент" → 🟨 Агент → «телепортуватися до гравця» → ▶ Завантажити → 💬 Чат: "агент"!',
+    sayHtml: `<span class="mik-intro">«А тепер найцікавіше — напишемо першу програму і покличемо твого робота-помічника!»</span>
+      <ol>
+        <li>Натисни зверху <strong>🤖 Конструктор коду</strong>.</li>
+        <li>У синьому блоці <strong>«при команді у чаті»</strong> зміни слово <strong>run</strong> на <strong>агент</strong>.</li>
+        <li>Зліва відкрий жовту вкладку <strong>🟨 Агент</strong>.</li>
+        <li>Перетягни блок <strong>«агент: телепортуватися до гравця»</strong> всередину синьої команди.</li>
+        <li>Натисни <strong>▶ Завантажити у світ</strong> внизу справа.</li>
+        <li>Відкрий <strong>💬 Чат</strong> зверху, напиши <strong>агент</strong> та натисни Enter!</li>
+      </ol>`,
+    watch: 'Агент вперше з\'явиться прямо перед учнем і дивитиметься на нього! Нехай дитина відбіжить і ще раз покличе його.'
+  },
+  {
+    title: '4. «квіти»: клумба',
+    shortHint: 'Нова команда "квіти" → 🟨 «покласти предмет» (будь-яка квітка!) → 🟩 Цикл (5 разів: розмістити + крок вперед) → ▶ Завантажити → 💬 Чат: "квіти"!',
+    sayHtml: `<span class="mik-intro">«Супер, Агент тебе слухається! Давай одразу дамо йому перше завдання — запрограмуємо в циклі посадити красиву квіткову доріжку!»</span>
+      <ol>
+        <li>Відкрий <strong>🤖 Код</strong> → вкладка <strong>🟦 Гравець</strong> → додай нову команду і назви її <strong>квіти</strong>.</li>
+        <li>Відкрий <strong>🟨 Агент</strong> → перетягни <strong>«покласти предмет у слот»</strong> → обери квітку на свій смак (<strong>🌼 Ромашка</strong>, <strong>🌷 Тюльпан</strong>, <strong>🌻 Соняшник</strong> чи <strong>🌸 Орхідея</strong>).</li>
+        <li>Відкрий <strong>🟩 Цикли</strong> → перетягни під низ <strong>«повторити цикл»</strong> і вистав <strong>5</strong> (або <strong>7</strong>) разів.</li>
+        <li><strong>Всередину зеленої рамки</strong> перетягни з <strong>🟨 Агент</strong>: <strong>«розмістити вперед»</strong> і <strong>«переміститися вперед на 1»</strong> (або натисни зелені кнопки <strong>+</strong> на циклі).</li>
+        <li>Натисни <strong>▶ Завантажити</strong> → відкрий <strong>💬 Чат</strong> → напиши <strong>квіти</strong>!</li>
+      </ol>`,
+    watch: 'Агент одразу оживе й посадить клумбу! Якщо хочеш ще одну доріжку в іншому місці — відбіжи, напиши «агент», а потім «квіти».'
+  },
+  {
+    title: '5. «дім»: стіни й дах',
+    shortHint: '🤖 Код → нова команда "дім" → 🟧 Блоки: стіни 2,0,0 → 9,3,8 (пустота) + дах 2,4,0 → 9,4,8 (⚠️ замінити!) → ▶ Завантажити → 💬 Чат: "дім"!',
+    sayHtml: `<span class="mik-intro">«Агент молодець, але цілий великий будинок по одному блоку він будуватиме дуже довго! Давай підключимо суперсилу 🟧 Блоків і збудуємо дім твоєї мрії за секунду!»</span>
+      <ol>
+        <li>У <strong>🤖 Код</strong> створи нову команду (<strong>🟦 Гравець</strong>) з назвою <strong>дім</strong>.</li>
+        <li>Відкрий <strong>🟧 Блоки</strong> → перетягни <strong>«заповнити блоками»</strong> у команду <strong>дім</strong>.</li>
+        <li>Стіни: обери будь-який матеріал (<strong>Дошки</strong>, <strong>Камінь</strong>, <strong>Золото</strong>…), режим <strong>пустота</strong>, координати від <strong>2, 0, 0</strong> до <strong>9, 3, 8</strong>.</li>
+        <li>Натисни на цьому блоці <strong>📋 (Дублювати)</strong> для даху.</li>
+        <li>У копії обери матеріал даху, <strong>⚠️ обов'язково зміни режим на «замінити»</strong> (інакше дах буде дірявим!), координати від <strong>2, 4, 0</strong> до <strong>9, 4, 8</strong>.</li>
+        <li>Натисни <strong>▶ Завантажити</strong> → відкрий <strong>💬 Чат</strong> → напиши <strong>дім</strong> і подивись, що вийшло!</li>
+      </ol>`,
+    watch: 'Дім одразу з\'явиться перед вами! Запитай дитину: «Класний дім! Тільки зачекай... а як же нам туди зайти? І всередині, мабуть, темно! Що треба додати?»'
+  },
+  {
+    title: '6. «дім»: вікно й двері',
+    shortHint: 'У команді "дім" дублюй блок даху → 🔲 Скло, замінити (4,1,8 → 7,2,8) + «розмістити блок» → 🚪 Двері (9,0,4) → ▶ Завантажити → 💬 Чат: "дім"!',
+    sayHtml: `<span class="mik-intro">«Точно — нам потрібні двері, щоб зайти всередину, і велике панорамне вікно! Допишемо їх прямо в нашу команду «дім»!»</span>
+      <ol>
+        <li>Відкрий <strong>🤖 Код</strong> → знайди команду <strong>дім</strong> і на блоці даху натисни <strong>📋 (Дублювати)</strong> для вікна.</li>
+        <li>Обери <strong>🔲 Скло</strong>, залиш режим <strong>замінити</strong>, координати від <strong>4, 1, 8</strong> до <strong>7, 2, 8</strong>.</li>
+        <li>З вкладки <strong>🟧 Блоки</strong> перетягни під низ <strong>«розмістити блок у положенні»</strong>.</li>
+        <li>Обери <strong>🚪 Двері</strong>, координати <strong>9, 0, 4</strong>.</li>
+        <li>Натисни <strong>▶ Завантажити у світ</strong> → відкрий <strong>💬 Чат</strong> → знову напиши <strong>дім</strong>!</li>
+      </ol>`,
+    watch: 'Нові вікно й двері акуратно вріжуться в готовий дім! Нехай дитина обійде будинок праворуч, клікне по дверях і зайде всередину.'
+  },
+  {
+    title: '7. «меблі»: інтер\'єр',
+    shortHint: '🤖 Код → нова команда "меблі" → 🟧 «розмістити блок»: обери 3–4 предмети (Ліжко 4,0,2 · Скриня 7,0,2 · Верстак 8,0,2 · Ліхтар 5,3,4 · Килим 5,0,4) → 💬 Чат: "меблі"!',
+    sayHtml: `<span class="mik-intro">«Ого, який просторий дім вийшов! Давай зробимо кімнату затишною — розставимо меблі, великий килим і повісимо ліхтар, який реально світиться!»</span>
+      <ol>
+        <li>Відкрий <strong>🤖 Код</strong> → <strong>🟦 Гравець</strong> → додай нову команду <strong>меблі</strong>.</li>
+        <li>З <strong>🟧 Блоки</strong> додай 3–4 блоки <strong>«розмістити блок»</strong> (зручно через 📋 Дублювати) і обери предмети на свій смак:</li>
+        <li><strong>🛏️ Ліжко</strong> у <strong>4, 0, 2</strong> · <strong>📦 Скриня</strong> у <strong>7, 0, 2</strong> · <strong>🔨 Верстак</strong> у <strong>8, 0, 2</strong> · <strong>💡 Ліхтар</strong> у <strong>5, 3, 4</strong> · <strong>🟥 Килим (великий 3×3)</strong> у <strong>5, 0, 4</strong>.</li>
+        <li>Натисни <strong>▶ Завантажити</strong>, зайди всередину дому і напиши в чаті <strong>меблі</strong>!</li>
+      </ol>`,
+    watch: 'Завдяки світовим координатам меблі гарантовано стануть всередині кімнати, навіть якщо учень запустить команду з вулиці!'
+  },
+  {
+    title: '8. Моби + 📷 Фото',
+    shortHint: '🟣 Моби → засели улюбленця (Песик / Котик / Вівця) → 🎒 Інвентар (E) → візьми 📷 Фотоапарат → зніми свій світ!',
+    sayHtml: `<span class="mik-intro">«І наостанок — заселимо до тебе справжнього друга та зробимо фото на пам'ять через Фотоапарат Minecraft!»</span>
+      <ol>
+        <li>У <strong>🤖 Код</strong> додай команду <strong>друг</strong> → відкрий фіолетову вкладку <strong>🟣 Моби</strong> → перетягни <strong>«створити моба»</strong> і обери улюбленця (<strong>🐶 Песик</strong>, <strong>🐱 Котик</strong> або <strong>🐑 Вівця</strong>).</li>
+        <li>Завантаж і напиши в чаті <strong>друг</strong> — улюбленець оживе поруч!</li>
+        <li>Злети трохи вище (<strong>✈️ Політ</strong> + <strong>⬆️ Вище</strong>), щоб було видно дім, квіти та друга.</li>
+        <li>Натисни <strong>🎒 Інвентар</strong> (або клавішу <strong>E</strong>) → обери <strong>📷 Фотоапарат</strong> → тисни <strong>📷 Зробити фото!</strong></li>
+      </ol>`,
+    watch: '💬 Важливо проговорити клієнту й батькам у фіналі: «Сьогодні ми працювали в нашій полегшеній веб-демо версії, щоб не витрачати час уроку на встановлення програми й одразу отримати крутий результат. У справжньому Minecraft Education на курсі можливостей ще більше і завдання трохи складніші, але ми так само крок за кроком усього навчимося!»'
+  }
+];
+
+let curStep = 0;
+
+function renderStepUI() {
+  document.getElementById('stepsList').innerHTML = STEPS.map((s, i) => `
+    <div class="step-pill ${i===curStep?'active':i<curStep?'done':''}" onclick="goStep(${i})">${s.title}</div>
+  `).join('');
+  const s = STEPS[curStep];
+  document.getElementById('stepHintBox').innerHTML = `<strong>Крок ${curStep+1}:</strong> <span>${s.shortHint}</span>`;
+  if (isMikMode) {
+    document.getElementById('mikStepTitle').textContent = `Крок ${curStep+1} з ${STEPS.length} · ${s.title}`;
+    document.getElementById('mikSayBox').innerHTML = s.sayHtml;
+    document.getElementById('mikWatchBox').textContent = '👀 ' + s.watch;
+  }
+}
+function goStep(i, fromRemote) {
+  curStep = Math.max(0, Math.min(STEPS.length - 1, i));
+  renderStepUI();
+  if (!isMikMode) saveLocalState();
+  if (isMikMode && !fromRemote && activeConn && activeConn.open) {
+    activeConn.send({ type: 'step', step: curStep });
+  }
+}
+function changeStep(d) { goStep(curStep + d); }
+
+/* ═══════════════════════════════════════════════════════════
+   3. SCREEN 1: FLAT WORLD SETUP + LIVE SYNC TO MIK
+═══════════════════════════════════════════════════════════ */
+const setupState = { day: false, weather: true };
+
+function syncSetupToMik() {
+  sendToMik({
+    type: 'setupSync',
+    mode: document.getElementById('setMode').value,
+    diff: document.getElementById('setDiff').value,
+    worldType: document.getElementById('setType').value,
+    day: setupState.day,
+    weather: setupState.weather
+  });
+}
+
+function applySetupFromRemote(d) {
+  if (d.mode) document.getElementById('setMode').value = d.mode;
+  if (d.diff) document.getElementById('setDiff').value = d.diff;
+  if (d.worldType) document.getElementById('setType').value = d.worldType;
+  if (typeof d.day === 'boolean') {
+    setupState.day = d.day;
+    const b = document.getElementById('togDay');
+    b.className = 'toggle-btn ' + (d.day ? 'on' : 'off');
+    b.textContent = d.day ? 'УВІМК' : 'ВИМК';
+  }
+  if (typeof d.weather === 'boolean') {
+    setupState.weather = d.weather;
+    const b = document.getElementById('togWeather');
+    b.className = 'toggle-btn ' + (d.weather ? 'on' : 'off');
+    b.textContent = d.weather ? 'УВІМК' : 'ВИМК';
+  }
+}
+
+function toggleSetupOpt(key) {
+  setupState[key] = !setupState[key];
+  const btn = document.getElementById(key === 'day' ? 'togDay' : 'togWeather');
+  btn.className = 'toggle-btn ' + (setupState[key] ? 'on' : 'off');
+  btn.textContent = setupState[key] ? 'УВІМК' : 'ВИМК';
+  syncSetupToMik();
+  saveLocalState();
+}
+
+function startWorld() {
+  const mode = document.getElementById('setMode').value;
+  const diff = document.getElementById('setDiff').value;
+  const type = document.getElementById('setType').value;
+  const errEl = document.getElementById('setupErr');
+
+  if (mode !== 'creative') { errEl.textContent = '⚠️ Обери режим гри «Творчий», щоб будувати без обмежень!'; return; }
+  if (diff !== 'peaceful') { errEl.textContent = '⚠️ Обери складність «Мирно», щоб не заважали монстри!'; return; }
+  if (type !== 'flat') { errEl.textContent = '⚠️ Обери тип світу «Плоский», як на уроці!'; return; }
+  if (!setupState.day) { errEl.textContent = '⚠️ Увімкни «Завжди день», щоб не настала ніч!'; return; }
+  if (setupState.weather) { errEl.textContent = '⚠️ Вимкни «Погодний цикл», щоб не заважав дощ!'; return; }
+
+  errEl.textContent = '';
+  enterWorldView(true);
+}
+
+function enterWorldView(shouldSync) {
+  worldStarted = true;
+  document.getElementById('worldSetupScreen').classList.add('hidden');
+  document.getElementById('worldHudBtns').style.visibility = 'visible';
+  document.getElementById('btnClearTop').style.visibility = 'visible';
+  document.getElementById('crosshair').style.display = 'block';
+  document.getElementById('worldHudInfo').style.display = 'flex';
+  document.getElementById('mcDpad').style.display = 'grid';
+  document.getElementById('mcFlypad').style.display = 'flex';
+  document.getElementById('mcHotbar').classList.add('on');
+  renderHotbar();
+  if (shouldSync) {
+    sendToMik({ type: 'worldStart' });
+    saveLocalState(true);
+    showToast('🌍 Плоский світ створено! Спробуй побігати й політати.');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   4. INVENTORY & CAMERA SYSTEM
+═══════════════════════════════════════════════════════════ */
+const hotbar = [
+  { id: 'hand', ic: '✋', name: 'Порожня рука' },
+  { id: 'pickaxe', ic: '⛏️', name: 'Алмазне кайло' },
+  null,
+  null,
+  null
+];
+let activeSlot = 0;
+
+function renderHotbar() {
+  const wrap = document.getElementById('mcHotbar');
+  let html = hotbar.map((it, idx) => `
+    <div class="hb-slot ${idx===activeSlot?'active':''}" onclick="selectHotbarSlot(${idx})" title="${it ? it.name : 'Порожній слот'}">
+      <span class="hb-num">${idx+1}</span>
+      <span>${it ? it.ic : ''}</span>
+    </div>
+  `).join('');
+  html += `<button class="hb-inv-btn" onclick="toggleInventory()" title="Відкрити Інвентар (E)">🎒<span>E</span></button>`;
+  wrap.innerHTML = html;
+
+  const held = hotbar[activeSlot];
+  const isCam = held && held.id === 'camera';
+  document.getElementById('camHudOverlay').classList.toggle('on', !!isCam);
+}
+
+function selectHotbarSlot(idx) {
+  activeSlot = idx;
+  renderHotbar();
+  saveLocalState();
+  const held = hotbar[idx];
+  if (held && held.id === 'camera') {
+    showToast('📷 Фотоапарат у руці! Наведи камеру на дім і натисни «Зробити фото!»');
+  }
+}
+
+function toggleInventory(forceState) {
+  resetKeys();
+  const ov = document.getElementById('invModal');
+  const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
+  ov.classList.toggle('on', open);
+  if (open) toggleChat(false);
+}
+
+function equipItem(id, ic, name) {
+  let idx = hotbar.findIndex(x => x && x.id === id);
+  if (idx === -1) {
+    idx = hotbar.findIndex(x => !x);
+    if (idx === -1) idx = 2;
+    hotbar[idx] = { id, ic, name };
+  }
+  activeSlot = idx;
+  toggleInventory(false);
+  renderHotbar();
+  saveLocalState();
+  if (id === 'camera') {
+    showToast('📷 Фотоапарат додано в інвентар! Наводь на світ і тисни «Зробити фото!»');
+  } else {
+    showToast(`🎒 У руці: ${ic} ${name}`);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   5. MAKECODE CODE BUILDER (WORLD COORDS + FIXED LOOP DRAG-AND-DROP)
+═══════════════════════════════════════════════════════════ */
+const MATERIALS = [
+  { id: 'oak', name: '🪵 Дошки (дуб)' },
+  { id: 'dark_oak', name: '🟫 Темне дерево (дах)' },
+  { id: 'glass', name: '🔲 Скло' },
+  { id: 'door', name: '🚪 Двері' },
+  { id: 'bed', name: '🛏️ Ліжко' },
+  { id: 'chest', name: '📦 Скриня' },
+  { id: 'crafting', name: '🔨 Верстак' },
+  { id: 'lantern', name: '💡 Ліхтар (світло)' },
+  { id: 'carpet', name: '🟥 Килим (3×3)' },
+  { id: 'stone', name: '🪨 Камінь' },
+  { id: 'gold', name: '🌟 Золотий блок' },
+  { id: 'daisy', name: '🌼 Ромашка' },
+  { id: 'tulip', name: '🌷 Тюльпан' },
+  { id: 'sunflower', name: '🌻 Соняшник' },
+  { id: 'orchid', name: '🌸 Орхідея' }
+];
+
+const AGENT_ITEMS = [
+  { id: 'daisy', name: '🌼 Ромашка' },
+  { id: 'tulip', name: '🌷 Тюльпан' },
+  { id: 'sunflower', name: '🌻 Соняшник' },
+  { id: 'orchid', name: '🌸 Орхідея' },
+  { id: 'oak', name: '🪵 Дошки' },
+  { id: 'gold', name: '🌟 Золотий блок' }
+];
+
+const MOB_TYPES = [
+  { id: 'dog', name: '🐶 Песик' },
+  { id: 'cat', name: '🐱 Котик' },
+  { id: 'sheep', name: '🐑 Вівця' }
+];
+
+const DIRS = [
+  { id: 'forward', name: 'вперед' },
+  { id: 'back', name: 'назад' },
+  { id: 'left', name: 'ліворуч' },
+  { id: 'right', name: 'праворуч' }
+];
+
+const DRAWER_BLOCKS = {
+  player: [
+    {
+      label: '💬 при команді у чаті "..."',
+      sub: 'Створити нову команду для чату',
+      cls: 'dr-player',
+      kind: 'hat'
+    }
+  ],
+  blocks: [
+    {
+      label: '🟧 заповнити блоками',
+      sub: 'Світові координати (X, Y, Z) + замінити / пустота',
+      cls: 'dr-blocks',
+      kind: 'block',
+      tpl: { type: 'fill', mat: 'oak', x1: 0, y1: 0, z1: 0, x2: 0, y2: 0, z2: 0, mode: 'replace' }
+    },
+    {
+      label: '🟧 розмістити блок у положенні',
+      sub: 'Двері, ліжко, скриня, верстак, ліхтар, килим…',
+      cls: 'dr-blocks',
+      kind: 'block',
+      tpl: { type: 'place', mat: 'door', x: 0, y: 0, z: 0 }
+    }
+  ],
+  agent: [
+    {
+      label: '🟨 агент: телепортуватися до гравця',
+      sub: 'Агент миттєво з\'являється перед тобою',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_tp' }
+    },
+    {
+      label: '🟨 агент: покласти предмет у слот',
+      sub: 'Видати Агенту квітку або блок',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_item', item: 'daisy', qty: 1, slot: 1 }
+    },
+    {
+      label: '🟨 агент: розмістити [напрямок]',
+      sub: 'Вперед / назад / ліворуч / праворуч',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_place', dir: 'forward' }
+    },
+    {
+      label: '🟨 агент: переміститися [напрямок] на N',
+      sub: 'Обрати напрямок і кількість кроків',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_move', dir: 'forward', steps: 1 }
+    },
+    {
+      label: '🟨 агент: повернути [праворуч/ліворуч]',
+      sub: 'Повернути Агента на 90°',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_turn', dir: 'right' }
+    }
+  ],
+  loops: [
+    {
+      label: '🟩 повторити N разів',
+      sub: 'Цикл — перетягни всередину дії Агента!',
+      cls: 'dr-loops',
+      kind: 'block',
+      tpl: { type: 'loop', count: 5, children: [] }
+    }
+  ],
+  mobs: [
+    {
+      label: '🟣 створити моба',
+      sub: 'Песик, Котик або Вівця біля тебе!',
+      cls: 'dr-mobs',
+      kind: 'block',
+      tpl: { type: 'spawn_mob', mob: 'dog' }
+    }
+  ]
+};
+
+let currentDrawer = 'player';
+let hats = [
+  { id: 'H1', cmd: 'run', blocks: [] }
+];
+let selectedHatIdx = 0;
+
+function selectDrawer(d) {
+  currentDrawer = d;
+  document.querySelectorAll('.drawer-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('dr-' + d).classList.add('active');
+  const items = DRAWER_BLOCKS[d] || [];
+  document.getElementById('cbTray').innerHTML =
+    `<div class="tray-tip">Перетягни пазлик у робочу зону (або натисни на нього):</div>` +
+    items.map((it, idx) => `
+      <div class="tray-item ${it.cls}" onpointerdown="startTrayDrag(event,'${d}',${idx})">
+        <span>${it.label}</span>
+        <small>${it.sub}</small>
+      </div>
+    `).join('');
+}
+
+function addNewHat(cmdName) {
+  const id = 'H' + Date.now() + Math.floor(Math.random() * 99);
+  hats.push({ id, cmd: cmdName || 'команда', blocks: [] });
+  selectedHatIdx = hats.length - 1;
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+
+function insertBlockAt(blkObj, hatIdx, loopIdx, insertIndex) {
+  if (!hats.length) addNewHat('run');
+  const hIdx = (hatIdx >= 0 && hatIdx < hats.length) ? hatIdx : selectedHatIdx;
+  if (typeof loopIdx === 'number' && hats[hIdx].blocks[loopIdx] && hats[hIdx].blocks[loopIdx].type === 'loop') {
+    if (blkObj.type === 'loop') {
+      hats[hIdx].blocks.push(blkObj);
+    } else {
+      const arr = hats[hIdx].blocks[loopIdx].children;
+      if (typeof insertIndex === 'number') arr.splice(insertIndex, 0, blkObj);
+      else arr.push(blkObj);
+    }
+  } else {
+    const arr = hats[hIdx].blocks;
+    if (typeof insertIndex === 'number') arr.splice(insertIndex, 0, blkObj);
+    else arr.push(blkObj);
+  }
+  selectedHatIdx = hIdx;
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+
+function insertTemplateAt(tpl, hatIdx, loopIdx) {
+  insertBlockAt(JSON.parse(JSON.stringify(tpl)), hatIdx, loopIdx);
+}
+
+/* ── FULL DRAG-AND-DROP (FIXED PRIORITY FOR DROPPING INSIDE LOOP!) ── */
+let dragState = null;
+
+function blockGhostStyle(type) {
+  if (type === 'fill' || type === 'place') return 'dr-blocks';
+  if (type === 'loop') return 'dr-loops';
+  if (type === 'spawn_mob') return 'dr-mobs';
+  return 'dr-agent';
+}
+function blockShortLabel(b) {
+  const map = {
+    fill: '🟧 заповнити блоками',
+    place: '🟧 розмістити блок',
+    agent_tp: '🟨 агент: телепортуватися',
+    agent_item: '🟨 агент: покласти предмет',
+    agent_place: '🟨 агент: розмістити',
+    agent_move: '🟨 агент: переміститися',
+    agent_turn: '🟨 агент: повернути',
+    loop: '🟩 повторити цикл',
+    spawn_mob: '🟣 створити моба'
+  };
+  return map[b.type] || 'Блок';
+}
+
+function startTrayDrag(e, drawer, idx) {
+  e.preventDefault();
+  const item = DRAWER_BLOCKS[drawer][idx];
+  const ghost = document.getElementById('dragGhost');
+  ghost.textContent = item.label;
+  ghost.className = item.cls;
+  dragState = { source: 'tray', item, startX: e.clientX, startY: e.clientY, moved: false };
+}
+
+function startBlockDrag(e, hIdx, bIdx, childIdx) {
+  if (e.target.closest('input,select,button')) return;
+  if (typeof childIdx !== 'number' && e.target.closest('.loop-inner')) return;
+  e.stopPropagation();
+  const blk = typeof childIdx === 'number' ? hats[hIdx].blocks[bIdx].children[childIdx] : hats[hIdx].blocks[bIdx];
+  if (!blk) return;
+  const ghost = document.getElementById('dragGhost');
+  ghost.textContent = blockShortLabel(blk);
+  ghost.className = blockGhostStyle(blk.type);
+  dragState = { source: 'workspace', hIdx, bIdx, childIdx, blk, startX: e.clientX, startY: e.clientY, moved: false };
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!dragState) return;
+  const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+  if (dist > 8) {
+    dragState.moved = true;
+    const ghost = document.getElementById('dragGhost');
+    ghost.style.display = 'block';
+    ghost.style.left = e.clientX + 'px';
+    ghost.style.top = e.clientY + 'px';
+    highlightDropTargets(e.clientX, e.clientY, dragState.source === 'workspace');
+  }
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (!dragState) return;
+  const st = dragState;
+  dragState = null;
+  document.getElementById('dragGhost').style.display = 'none';
+  clearDropHighlights();
+
+  if (!st.moved) {
+    if (st.source === 'tray') {
+      if (st.item.kind === 'hat') { addNewHat(''); return; }
+      insertTemplateAt(st.item.tpl, selectedHatIdx, null);
+    }
+    return;
+  }
+
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el) return;
+
+  if (el.closest('.cb-drawers') || el.closest('.cb-tray')) {
+    if (st.source === 'workspace') {
+      deleteBlock(st.hIdx, st.bIdx, st.childIdx);
+      showToast('🗑️ Блок видалено');
+    }
+    return;
+  }
+
+  if (st.source === 'tray' && st.item.kind === 'hat') {
+    if (el.closest('#cbCanvas')) addNewHat('');
+    return;
+  }
+
+  let blkToInsert;
+  let removedFrom = null;
+  if (st.source === 'tray') {
+    blkToInsert = JSON.parse(JSON.stringify(st.item.tpl));
+  } else {
+    const dropLoopElCheck = el.closest('[data-drop-loop]');
+    if (st.blk.type === 'loop' && dropLoopElCheck &&
+        parseInt(dropLoopElCheck.getAttribute('data-hat'), 10) === st.hIdx &&
+        parseInt(dropLoopElCheck.getAttribute('data-drop-loop'), 10) === st.bIdx) {
+      return;
+    }
+    blkToInsert = st.blk;
+    removedFrom = { hIdx: st.hIdx, bIdx: st.bIdx, childIdx: st.childIdx };
+  }
+
+  // FIXED TARGET PRIORITY:
+  // 1) Child block inside a loop
+  // 2) .loop-inner container itself (BEFORE checking outer .blk-loop!)
+  // 3) Top-level block
+  // 4) Hat container
+  const targetBlkEl = el.closest('[data-blk-hat]');
+  const targetLoopEl = el.closest('[data-drop-loop]');
+  const targetHatEl = el.closest('[data-drop-hat]');
+  const isTargetChild = targetBlkEl && targetBlkEl.getAttribute('data-blk-child') !== null && targetBlkEl.getAttribute('data-blk-child') !== '';
+
+  let destHat = selectedHatIdx, destLoop = null, destIdx = undefined;
+
+  if (isTargetChild) {
+    destHat = parseInt(targetBlkEl.getAttribute('data-blk-hat'), 10);
+    destLoop = parseInt(targetBlkEl.getAttribute('data-blk-idx'), 10);
+    destIdx = parseInt(targetBlkEl.getAttribute('data-blk-child'), 10);
+  } else if (targetLoopEl && blkToInsert.type !== 'loop') {
+    destHat = parseInt(targetLoopEl.getAttribute('data-hat'), 10);
+    destLoop = parseInt(targetLoopEl.getAttribute('data-drop-loop'), 10);
+    destIdx = undefined;
+  } else if (targetBlkEl) {
+    destHat = parseInt(targetBlkEl.getAttribute('data-blk-hat'), 10);
+    destLoop = null;
+    destIdx = parseInt(targetBlkEl.getAttribute('data-blk-idx'), 10);
+  } else if (targetHatEl) {
+    destHat = parseInt(targetHatEl.getAttribute('data-drop-hat'), 10);
+  } else if (!el.closest('#cbCanvas')) {
+    return;
+  }
+
+  if (removedFrom) {
+    if (typeof removedFrom.childIdx === 'number') {
+      hats[removedFrom.hIdx].blocks[removedFrom.bIdx].children.splice(removedFrom.childIdx, 1);
+      if (destHat === removedFrom.hIdx && destLoop === removedFrom.bIdx && typeof destIdx === 'number' && removedFrom.childIdx < destIdx) {
+        destIdx--;
+      }
+    } else {
+      hats[removedFrom.hIdx].blocks.splice(removedFrom.bIdx, 1);
+      if (destHat === removedFrom.hIdx) {
+        if (destLoop !== null && removedFrom.bIdx < destLoop) destLoop--;
+        if (destLoop === null && typeof destIdx === 'number' && removedFrom.bIdx < destIdx) destIdx--;
+      }
+    }
+  }
+
+  insertBlockAt(blkToInsert, destHat, destLoop, destIdx);
+});
+
+function highlightDropTargets(x, y, isWorkspaceDrag) {
+  clearDropHighlights();
+  const el = document.elementFromPoint(x, y);
+  if (!el) return;
+  if (isWorkspaceDrag && (el.closest('.cb-tray') || el.closest('.cb-drawers'))) {
+    document.getElementById('cbTray').classList.add('trash-over');
+    return;
+  }
+  const b = el.closest('[data-blk-hat]');
+  const isChild = b && b.getAttribute('data-blk-child') !== null && b.getAttribute('data-blk-child') !== '';
+  if (isChild) { b.classList.add('drop-over'); return; }
+  const l = el.closest('[data-drop-loop]');
+  if (l) { l.classList.add('drop-over'); return; }
+  if (b) { b.classList.add('drop-over'); return; }
+  const h = el.closest('[data-drop-hat]');
+  if (h) h.classList.add('drop-over');
+}
+function clearDropHighlights() {
+  document.querySelectorAll('.drop-over').forEach(x => x.classList.remove('drop-over'));
+  document.getElementById('cbTray').classList.remove('trash-over');
+}
+
+/* ── BLOCK MANIPULATION ── */
+function setHatCmd(hIdx, val) { hats[hIdx].cmd = val; syncCodeToMik(); }
+function deleteHat(hIdx) {
+  if (hats.length <= 1) { hats[0].blocks = []; renderCodeCanvas(); syncCodeToMik(); return; }
+  hats.splice(hIdx, 1);
+  selectedHatIdx = Math.max(0, Math.min(selectedHatIdx, hats.length - 1));
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function duplicateBlock(hIdx, bIdx) {
+  const copy = JSON.parse(JSON.stringify(hats[hIdx].blocks[bIdx]));
+  hats[hIdx].blocks.splice(bIdx + 1, 0, copy);
+  renderCodeCanvas();
+  syncCodeToMik();
+  showToast('📋 Блок продубльовано!');
+}
+function deleteBlock(hIdx, bIdx, childIdx) {
+  if (typeof childIdx === 'number') hats[hIdx].blocks[bIdx].children.splice(childIdx, 1);
+  else hats[hIdx].blocks.splice(bIdx, 1);
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function moveBlock(hIdx, bIdx, dir) {
+  const arr = hats[hIdx].blocks;
+  const t = bIdx + dir;
+  if (t < 0 || t >= arr.length) return;
+  const [it] = arr.splice(bIdx, 1);
+  arr.splice(t, 0, it);
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function updateField(hIdx, bIdx, key, val, isNum, childIdx) {
+  const target = typeof childIdx === 'number' ? hats[hIdx].blocks[bIdx].children[childIdx] : hats[hIdx].blocks[bIdx];
+  if (!target) return;
+  if (isNum) {
+    let n = parseInt(val, 10);
+    if (isNaN(n)) n = 0;
+    if (key === 'count') n = Math.max(1, Math.min(20, n));
+    else if (key === 'steps') n = Math.max(1, Math.min(10, n));
+    else if (key === 'y1' || key === 'y2' || key === 'y') n = Math.max(0, Math.min(12, n));
+    else n = Math.max(-15, Math.min(15, n));
+    target[key] = n;
+  } else {
+    target[key] = val;
+  }
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function stepField(hIdx, bIdx, key, delta, childIdx) {
+  const target = typeof childIdx === 'number' ? hats[hIdx].blocks[bIdx].children[childIdx] : hats[hIdx].blocks[bIdx];
+  if (!target) return;
+  updateField(hIdx, bIdx, key, (parseInt(target[key], 10) || 0) + delta, true, childIdx);
+}
+
+function numStepperHtml(hIdx, bIdx, key, val, childIdx) {
+  const cArg = typeof childIdx === 'number' ? `,${childIdx}` : '';
+  return `<span class="num-step">
+    <button class="ns-btn" onclick="stepField(${hIdx},${bIdx},'${key}',-1${cArg})">−</button>
+    <input class="ns-in" type="number" value="${val}" onchange="updateField(${hIdx},${bIdx},'${key}',this.value,true${cArg})">
+    <button class="ns-btn" onclick="stepField(${hIdx},${bIdx},'${key}',1${cArg})">+</button>
+  </span>`;
+}
+function matOpts(sel) { return MATERIALS.map(m => `<option value="${m.id}" ${m.id===sel?'selected':''}>${m.name}</option>`).join(''); }
+function itemOpts(sel) { return AGENT_ITEMS.map(m => `<option value="${m.id}" ${m.id===sel?'selected':''}>${m.name}</option>`).join(''); }
+function mobOpts(sel) { return MOB_TYPES.map(m => `<option value="${m.id}" ${m.id===sel?'selected':''}>${m.name}</option>`).join(''); }
+function dirOpts(sel) { return DIRS.map(d => `<option value="${d.id}" ${d.id===sel?'selected':''}>${d.name}</option>`).join(''); }
+
+function renderSingleBlock(b, hIdx, bIdx, childIdx) {
+  const isChild = typeof childIdx === 'number';
+  const cArg = isChild ? `,${childIdx}` : '';
+  const dataAttrs = `data-blk-hat="${hIdx}" data-blk-idx="${bIdx}" data-blk-child="${isChild ? childIdx : ''}" onpointerdown="startBlockDrag(event,${hIdx},${bIdx}${cArg})"`;
+
+  const ctrls = `<div class="blk-acts">
+    ${!isChild ? `<button class="blk-btn" onclick="duplicateBlock(${hIdx},${bIdx})" title="Дублювати">📋</button>` : ''}
+    ${!isChild ? `<button class="blk-btn" onclick="moveBlock(${hIdx},${bIdx},-1)" title="Вище">⬆</button>` : ''}
+    ${!isChild ? `<button class="blk-btn" onclick="moveBlock(${hIdx},${bIdx},1)" title="Нижче">⬇</button>` : ''}
+    <button class="blk-btn" onclick="deleteBlock(${hIdx},${bIdx}${cArg})" title="Видалити">✕</button>
+  </div>`;
+
+  if (b.type === 'fill') {
+    return `<div class="blk blk-blocks" ${dataAttrs}>
+      <div class="blk-top"><span>🟧 заповнити блоками (світові координати)</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'mat',this.value,false${cArg})">${matOpts(b.mat)}</select>
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'mode',this.value,false${cArg})">
+          <option value="replace" ${b.mode==='replace'?'selected':''}>замінити</option>
+          <option value="hollow" ${b.mode==='hollow'?'selected':''}>пустота</option>
+        </select>
+      </div>
+      <div class="blk-row">
+        <span class="coord-box"><span class="c-lbl">від X</span>${numStepperHtml(hIdx,bIdx,'x1',b.x1,childIdx)}<span class="c-lbl">Y</span>${numStepperHtml(hIdx,bIdx,'y1',b.y1,childIdx)}<span class="c-lbl">Z</span>${numStepperHtml(hIdx,bIdx,'z1',b.z1,childIdx)}</span>
+        <span class="coord-box"><span class="c-lbl">до X</span>${numStepperHtml(hIdx,bIdx,'x2',b.x2,childIdx)}<span class="c-lbl">Y</span>${numStepperHtml(hIdx,bIdx,'y2',b.y2,childIdx)}<span class="c-lbl">Z</span>${numStepperHtml(hIdx,bIdx,'z2',b.z2,childIdx)}</span>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'place') {
+    return `<div class="blk blk-blocks" ${dataAttrs}>
+      <div class="blk-top"><span>🟧 розмістити блок (світові координати)</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'mat',this.value,false${cArg})">${matOpts(b.mat)}</select>
+        <span class="coord-box"><span class="c-lbl">X</span>${numStepperHtml(hIdx,bIdx,'x',b.x,childIdx)}<span class="c-lbl">Y</span>${numStepperHtml(hIdx,bIdx,'y',b.y,childIdx)}<span class="c-lbl">Z</span>${numStepperHtml(hIdx,bIdx,'z',b.z,childIdx)}</span>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'agent_tp') {
+    return `<div class="blk blk-agent" ${dataAttrs}>
+      <div class="blk-top"><span>🟨 агент: телепортуватися до гравця</span>${ctrls}</div>
+    </div>`;
+  }
+  if (b.type === 'agent_item') {
+    return `<div class="blk blk-agent" ${dataAttrs}>
+      <div class="blk-top"><span>🟨 агент: покласти предмет у слот</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'item',this.value,false${cArg})">${itemOpts(b.item)}</select>
+        <span>кількість <strong>1</strong> · слот <strong>1</strong></span>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'agent_place') {
+    return `<div class="blk blk-agent" ${dataAttrs}>
+      <div class="blk-top"><span>🟨 агент: розмістити</span>${ctrls}</div>
+      <div class="blk-row">
+        <span>напрямок:</span>
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'dir',this.value,false${cArg})">${dirOpts(b.dir || 'forward')}</select>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'agent_move') {
+    return `<div class="blk blk-agent" ${dataAttrs}>
+      <div class="blk-top"><span>🟨 агент: переміститися</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'dir',this.value,false${cArg})">${dirOpts(b.dir || 'forward')}</select>
+        <span>на</span>
+        ${numStepperHtml(hIdx, bIdx, 'steps', b.steps || 1, childIdx)}
+        <span>крок(ів)</span>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'agent_turn') {
+    return `<div class="blk blk-agent" ${dataAttrs}>
+      <div class="blk-top"><span>🟨 агент: повернути</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'dir',this.value,false${cArg})">
+          <option value="right" ${(b.dir||'right')==='right'?'selected':''}>праворуч ↻</option>
+          <option value="left" ${b.dir==='left'?'selected':''}>ліворуч ↺</option>
+        </select>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'spawn_mob') {
+    return `<div class="blk blk-mobs" ${dataAttrs}>
+      <div class="blk-top"><span>🟣 створити моба</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'mob',this.value,false${cArg})">${mobOpts(b.mob || 'dog')}</select>
+        <span>поруч із гравцем</span>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'loop') {
+    const innerHtml = b.children && b.children.length
+      ? b.children.map((ch, ci) => renderSingleBlock(ch, hIdx, bIdx, ci)).join('')
+      : `<div class="loop-empty">Перетягни сюди «розмістити» та «переміститися» (або натисни зелені кнопки + вище)</div>`;
+    return `<div class="blk blk-loop" ${dataAttrs}>
+      <div class="blk-top"><span>🟩 повторити цикл</span>${ctrls}</div>
+      <div class="blk-row">
+        <span>повторити</span>
+        ${numStepperHtml(hIdx, bIdx, 'count', b.count)}
+        <span>разів</span>
+        <button class="blk-btn" style="margin-left:auto" onclick="insertTemplateAt({type:'agent_place',dir:'forward'},${hIdx},${bIdx})">+ розмістити</button>
+        <button class="blk-btn" onclick="insertTemplateAt({type:'agent_move',dir:'forward',steps:1},${hIdx},${bIdx})">+ крок вперед</button>
+      </div>
+      <div class="loop-inner" data-hat="${hIdx}" data-drop-loop="${bIdx}">${innerHtml}</div>
+    </div>`;
+  }
+  return '';
+}
+
+function renderCodeCanvas() {
+  const wrap = document.getElementById('hatsContainer');
+  wrap.innerHTML = hats.map((h, hIdx) => `
+    <div class="hat-box ${hIdx===selectedHatIdx?'selected':''}" data-drop-hat="${hIdx}" onclick="selectedHatIdx=${hIdx}">
+      <div class="hat-head">
+        <div class="hat-head-l">
+          <span>💬 при команді у чаті</span>
+          <input class="hat-cmd-input" type="text" value="${h.cmd}" placeholder="назва" oninput="setHatCmd(${hIdx},this.value)">
+        </div>
+        <button class="blk-btn" onclick="event.stopPropagation();deleteHat(${hIdx})" title="Видалити команду">🗑️</button>
+      </div>
+      <div class="hat-slots">
+        ${h.blocks.length
+          ? h.blocks.map((b, bIdx) => renderSingleBlock(b, hIdx, bIdx)).join('')
+          : `<div class="slot-empty">Перетягни сюди блоки зліва (наприклад, з 🟨 Агент або 🟧 Блоки)</div>`
+        }
+      </div>
+    </div>
+  `).join('');
+  renderChatHints();
+}
+
+function syncCodeToMik() {
+  saveLocalState();
+  sendToMik({ type: 'codeSync', hats, codeOpen: document.getElementById('codeOverlay').classList.contains('on') });
+}
+
+function toggleCodeBuilder(forceState, fromRemote) {
+  resetKeys();
+  const ov = document.getElementById('codeOverlay');
+  const btn = document.getElementById('btnCodeToggle');
+  const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
+  ov.classList.toggle('on', open);
+  btn.classList.toggle('active', open);
+  if (open) { toggleChat(false); toggleInventory(false); }
+  if (!fromRemote) syncCodeToMik();
+}
+
+function compileAndReturn() {
+  toggleCodeBuilder(false);
+  renderChatHints();
+  saveLocalState(true);
+  showToast('✅ Код завантажено! Відкрий 💬 Чат і напиши назву своєї команди.');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   6. CHAT COMMANDS EXECUTION (WORLD COORDS + AGENT COLLISION)
+═══════════════════════════════════════════════════════════ */
+function toggleChat(forceState) {
+  resetKeys();
+  const ov = document.getElementById('chatOverlay');
+  const btn = document.getElementById('btnChatToggle');
+  const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
+  ov.classList.toggle('on', open);
+  btn.classList.toggle('active', open);
+  if (open) {
+    toggleInventory(false);
+    renderChatHints();
+    setTimeout(() => document.getElementById('chatInput').focus(), 40);
+  }
+}
+
+function renderChatHints() {
+  const cmds = hats.map(h => (h.cmd || '').trim()).filter(Boolean);
+  document.getElementById('chatHints').innerHTML = cmds.length
+    ? `<span>Твої команди:</span>` + cmds.map(c => `<button class="chat-chip" onclick="runChatChip('${c.replace(/'/g,'')}')">${c}</button>`).join('')
+    : `<span>Додай команду в 🤖 Конструкторі коду</span>`;
+}
+function runChatChip(cmd) {
+  document.getElementById('chatInput').value = cmd;
+  sendChatCommand();
+}
+
+function addChatLog(who, text) {
+  const log = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  div.innerHTML = `<strong>${who}:</strong> ${text}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function sendChatCommand() {
+  const inp = document.getElementById('chatInput');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  inp.value = '';
+  executeChatCommand(raw, true);
+}
+
+function getAgentDirVec(dirName) {
+  let ang = agent.yaw;
+  if (dirName === 'back') ang += Math.PI;
+  else if (dirName === 'left') ang += Math.PI / 2;
+  else if (dirName === 'right') ang -= Math.PI / 2;
+  return { dx: Math.round(-Math.sin(ang)), dz: Math.round(-Math.cos(ang)) };
+}
+
+function isSolidBlockAtCell(x, y, z) {
+  const b = worldBlocks.get(`${x},${y},${z}`);
+  return !!(b && b.solid && !b.open);
+}
+
+function executeChatCommand(rawCmd, shouldSync) {
+  const norm = rawCmd.trim().toLowerCase();
+  addChatLog('Гравець', rawCmd);
+
+  const hat = hats.find(h => (h.cmd || '').trim().toLowerCase() === norm);
+  if (!hat) {
+    addChatLog('Система', `Команду «${rawCmd}» не знайдено у Конструкторі коду.`);
+    return;
+  }
+  if (!hat.blocks.length) {
+    addChatLog('Система', `У команді «${rawCmd}» ще немає блоків!`);
+    return;
+  }
+
+  toggleChat(false);
+  if (shouldSync) {
+    sendToMik({ type: 'chatExec', cmd: rawCmd, player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch } });
+  }
+
+  const actionQueue = [];
+  let agentWarned = false;
+
+  const enqueueBlock = (b) => {
+    if (b.type === 'fill') {
+      actionQueue.push(() => {
+        const xMin = Math.min(b.x1, b.x2), xMax = Math.max(b.x1, b.x2);
+        const yMin = Math.min(b.y1, b.y2), yMax = Math.max(b.y1, b.y2);
+        const zMin = Math.min(b.z1, b.z2), zMax = Math.max(b.z1, b.z2);
+        for (let y = yMin; y <= yMax; y++) {
+          for (let x = xMin; x <= xMax; x++) {
+            for (let z = zMin; z <= zMax; z++) {
+              if (b.mode === 'hollow') {
+                const isWall = (x === xMin || x === xMax || z === zMin || z === zMax);
+                if (!isWall) { removeWorldBlock(x, y, z); continue; }
+              }
+              setWorldBlock(x, y, z, b.mat);
+            }
+          }
+        }
+      });
+    } else if (b.type === 'place') {
+      actionQueue.push(() => {
+        setWorldBlock(b.x, b.y, b.z, b.mat);
+        if (b.mat === 'door') setWorldBlock(b.x, b.y + 1, b.z, 'door_top');
+      });
+    } else if (b.type === 'agent_tp') {
+      actionQueue.push(() => {
+        const fx = -Math.sin(player.yaw);
+        const fz = -Math.cos(player.yaw);
+        agent.x = Math.round(player.x + fx * 2.5);
+        agent.z = Math.round(player.z + fz * 2.5);
+        agent.y = 0;
+        agent.yaw = Math.round((player.yaw + Math.PI) / (Math.PI / 2)) * (Math.PI / 2);
+        agent.spawned = true;
+        agentMesh.visible = true;
+        updateAgentMesh();
+        showToast('🤖 Привіт! Агент телепортувався прямо перед тобою!');
+      });
+    } else if (b.type === 'agent_item') {
+      actionQueue.push(() => {
+        agent.heldItem = b.item || 'daisy';
+      });
+    } else if (b.type === 'agent_place') {
+      actionQueue.push(() => {
+        if (!agent.spawned) { showToast('⚠️ Спочатку виклич Агента командою «агент»!'); return; }
+        const { dx, dz } = getAgentDirVec(b.dir || 'forward');
+        const tx = Math.round(agent.x + dx);
+        const tz = Math.round(agent.z + dz);
+        if (isSolidBlockAtCell(tx, 0, tz)) {
+          if (!agentWarned) {
+            agentWarned = true;
+            showToast('⚠️ Попереду стіна! Агент не може посадити квітку тут — поверни його або виклич на вільне місце.');
+            addChatLog('Агент', '⚠️ Попереду перешкода — я не ламатиму твій будинок!');
+          }
+          return;
+        }
+        setWorldBlock(tx, 0, tz, agent.heldItem || 'daisy');
+      });
+    } else if (b.type === 'agent_move') {
+      const steps = Math.max(1, Math.min(10, b.steps || 1));
+      for (let s = 0; s < steps; s++) {
+        actionQueue.push(() => {
+          if (!agent.spawned) return;
+          const { dx, dz } = getAgentDirVec(b.dir || 'forward');
+          const nx = Math.round(agent.x + dx);
+          const nz = Math.round(agent.z + dz);
+          if (isSolidBlockAtCell(nx, 0, nz)) {
+            if (!agentWarned) {
+              agentWarned = true;
+              showToast('⚠️ Попереду стіна! Агент зупинився — поверни його або виклич на вільне місце.');
+              addChatLog('Агент', '⚠️ Попереду стіна — не можу пройти далі!');
+            }
+            return;
+          }
+          agent.x = nx;
+          agent.z = nz;
+          updateAgentMesh();
+        });
+      }
+    } else if (b.type === 'agent_turn') {
+      actionQueue.push(() => {
+        if (!agent.spawned) return;
+        agent.yaw += (b.dir === 'left' ? Math.PI / 2 : -Math.PI / 2);
+        updateAgentMesh();
+      });
+    } else if (b.type === 'spawn_mob') {
+      actionQueue.push(() => {
+        const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+        spawnFriendlyMob(b.mob || 'dog', player.x + fx * 2.6, player.z + fz * 2.6);
+        showToast('🎉 Новий улюбленець з\'явився поруч із тобою!');
+      });
+    } else if (b.type === 'loop') {
+      const cnt = Math.max(1, Math.min(20, b.count || 5));
+      for (let k = 0; k < cnt; k++) {
+        (b.children || []).forEach(ch => enqueueBlock(ch));
+      }
+    }
+  };
+
+  hat.blocks.forEach(b => enqueueBlock(b));
+
+  let delay = 0;
+  actionQueue.forEach((fn, idx) => {
+    setTimeout(() => {
+      fn();
+      if (idx === actionQueue.length - 1) {
+        addChatLog('Система', `✅ Команду «${rawCmd}» виконано!`);
+        saveLocalState(true);
+      }
+    }, delay);
+    delay += (actionQueue.length > 4 ? 185 : 100);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   7. THREE.JS 3D FLAT WORLD + SOLID COLLISION + CUTE AGENT + MOBS
+═══════════════════════════════════════════════════════════ */
+let scene, camera, renderer, blocksGroup, mobsGroup, agentMesh, horseMesh;
+const worldBlocks = new Map();
+let friendlyMobs = [];
+
+const player = { x: 5.5, y: 0, z: 13.5, yaw: 0, pitch: -0.05, flying: false, vy: 0 };
+const agent = { x: 0, y: 0, z: 0, yaw: 0, heldItem: 'daisy', spawned: false };
+const keys = { fwd: false, back: false, left: false, right: false, up: false, down: false };
+
+function resetKeys() {
+  keys.fwd = keys.back = keys.left = keys.right = keys.up = keys.down = false;
+  document.querySelectorAll('.pressed').forEach(el => el.classList.remove('pressed'));
+}
+window.addEventListener('blur', resetKeys);
+
+function makePixelTexture(drawFn) {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  drawFn(ctx);
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  return tex;
+}
+
+let BLOCK_MATS = {};
+let CUBE_GEO, DOOR_GEO;
+
+function buildMinecraftMaterials() {
+  const oakTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#B88952'; ctx.fillRect(0,0,16,16);
+    for (let y=0;y<16;y+=4) { ctx.fillStyle='#8D6234'; ctx.fillRect(0,y,16,1); }
+    for (let i=0;i<24;i++) { ctx.fillStyle=i%2?'#C79A63':'#A47642'; ctx.fillRect((i*7)%16,(i*5)%16,2,1); }
+  });
+  const darkOakTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#5C3A21'; ctx.fillRect(0,0,16,16);
+    for (let y=0;y<16;y+=4) { ctx.fillStyle='#3E2513'; ctx.fillRect(0,y,16,1); }
+    for (let i=0;i<20;i++) { ctx.fillStyle='#6E472B'; ctx.fillRect((i*9)%16,(i*3)%16,2,1); }
+  });
+  const glassTex = makePixelTexture(ctx => {
+    ctx.clearRect(0,0,16,16);
+    ctx.fillStyle = 'rgba(200,240,255,0.26)'; ctx.fillRect(0,0,16,16);
+    ctx.strokeStyle = '#E0F7FF'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillRect(3,3,2,2); ctx.fillRect(5,5,2,2); ctx.fillRect(10,11,2,2);
+  });
+  const stoneTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#8B8E94'; ctx.fillRect(0,0,16,16);
+    for (let i=0;i<36;i++) { ctx.fillStyle=i%2?'#75787E':'#A1A5AC'; ctx.fillRect((i*5)%16,(i*11)%16,2,2); }
+  });
+  const goldTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#FACC15'; ctx.fillRect(0,0,16,16);
+    ctx.strokeStyle = '#CA8A04'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
+    ctx.fillStyle = '#FEF08A'; ctx.fillRect(3,3,4,2);
+  });
+  const doorTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#7C4D25'; ctx.fillRect(0,0,16,16);
+    ctx.strokeStyle = '#4B2D14'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
+    ctx.fillStyle = '#D9F2FF'; ctx.fillRect(4,3,3,4); ctx.fillRect(9,3,3,4);
+    ctx.fillStyle = '#FACC15'; ctx.fillRect(12,10,2,2);
+  });
+  const craftTopTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#C08A53'; ctx.fillRect(0,0,16,16);
+    ctx.strokeStyle = '#5C3A21'; ctx.lineWidth = 1;
+    for (let i=2;i<=14;i+=4) { ctx.beginPath(); ctx.moveTo(i,2); ctx.lineTo(i,14); ctx.stroke(); ctx.beginPath(); ctx.moveTo(2,i); ctx.lineTo(14,i); ctx.stroke(); }
+    ctx.strokeStyle = '#4B2D14'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
+  });
+  const craftSideTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#9C6B3B'; ctx.fillRect(0,0,16,16);
+    ctx.fillStyle = '#4B2D14'; ctx.fillRect(0,0,16,3);
+    ctx.fillStyle = '#CBD5E1'; ctx.fillRect(3,5,3,6); ctx.fillRect(10,5,2,6);
+  });
+
+  BLOCK_MATS = {
+    oak: new THREE.MeshLambertMaterial({ map: oakTex }),
+    dark_oak: new THREE.MeshLambertMaterial({ map: darkOakTex }),
+    glass: new THREE.MeshLambertMaterial({ map: glassTex, transparent: true, opacity: 0.78 }),
+    stone: new THREE.MeshLambertMaterial({ map: stoneTex }),
+    gold: new THREE.MeshLambertMaterial({ map: goldTex }),
+    door: new THREE.MeshLambertMaterial({ map: doorTex }),
+    door_top: new THREE.MeshLambertMaterial({ map: doorTex }),
+    crafting: [
+      new THREE.MeshLambertMaterial({ map: craftSideTex }),
+      new THREE.MeshLambertMaterial({ map: craftSideTex }),
+      new THREE.MeshLambertMaterial({ map: craftTopTex }),
+      new THREE.MeshLambertMaterial({ map: oakTex }),
+      new THREE.MeshLambertMaterial({ map: craftSideTex }),
+      new THREE.MeshLambertMaterial({ map: craftSideTex })
+    ]
+  };
+  CUBE_GEO = new THREE.BoxGeometry(1, 1, 1);
+  DOOR_GEO = new THREE.BoxGeometry(0.22, 1, 1);
+}
+
+function createFurnitureOrFlower(mat) {
+  const g = new THREE.Group();
+  if (['daisy','tulip','sunflower','orchid'].includes(mat)) {
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.48, 0.1), new THREE.MeshLambertMaterial({ color: 0x22C55E }));
+    stem.position.y = -0.26;
+    g.add(stem);
+    if (mat === 'tulip') {
+      const bud = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), new THREE.MeshLambertMaterial({ color: 0xEF4444 }));
+      bud.position.y = 0.05; g.add(bud);
+    } else if (mat === 'sunflower') {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.12), new THREE.MeshLambertMaterial({ color: 0x5C3A21 }));
+      c.position.y = 0.12;
+      const pet = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.08), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
+      pet.position.y = 0.12;
+      g.add(c, pet);
+    } else if (mat === 'orchid') {
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.26), new THREE.MeshLambertMaterial({ color: 0xF472B6 }));
+      b1.position.y = 0.06;
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0xEC4899 }));
+      b2.position.y = -0.05;
+      g.add(b1, b2);
+    } else {
+      const center = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
+      center.position.y = 0.02;
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.14), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+      p1.position.y = 0.01;
+      const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.42), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+      p2.position.y = 0.01;
+      g.add(center, p1, p2);
+    }
+    return g;
+  }
+  if (mat === 'bed') {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.25, 1.75), new THREE.MeshLambertMaterial({ color: 0x8D6234 }));
+    frame.position.y = -0.35;
+    const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.24, 1.25), new THREE.MeshLambertMaterial({ color: 0xDC2626 }));
+    blanket.position.set(0, -0.14, 0.24);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.26, 0.48), new THREE.MeshLambertMaterial({ color: 0xF8FAFC }));
+    pillow.position.set(0, -0.12, -0.62);
+    g.add(frame, blanket, pillow);
+    return g;
+  }
+  if (mat === 'chest') {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.82, 0.86), new THREE.MeshLambertMaterial({ color: 0xA46B2E }));
+    box.position.y = -0.09;
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.1, 0.88), new THREE.MeshLambertMaterial({ color: 0x374151 }));
+    band.position.y = 0.08;
+    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.1), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
+    latch.position.set(0, 0.06, 0.44);
+    g.add(box, band, latch);
+    return g;
+  }
+  if (mat === 'lantern') {
+    const cage = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.46), new THREE.MeshLambertMaterial({ color: 0x374151 }));
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.48), new THREE.MeshBasicMaterial({ color: 0xFDE047 }));
+    const glow2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.42, 0.36), new THREE.MeshBasicMaterial({ color: 0xFDE047 }));
+    const light = new THREE.PointLight(0xFDE68A, 1.3, 12);
+    g.add(cage, glow, glow2, light);
+    return g;
+  }
+  if (mat === 'carpet') {
+    // Big cozy 3x3 rug with decorative gold border
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.05, 3.0), new THREE.MeshLambertMaterial({ color: 0xBE123C }));
+    outer.position.y = -0.475;
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.055, 2.65), new THREE.MeshLambertMaterial({ color: 0xFDE047 }));
+    trim.position.y = -0.47;
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 2.35), new THREE.MeshLambertMaterial({ color: 0xE11D48 }));
+    inner.position.y = -0.465;
+    g.add(outer, trim, inner);
+    return g;
+  }
+  return new THREE.Mesh(CUBE_GEO, BLOCK_MATS[mat] || BLOCK_MATS.oak);
+}
+
+const NON_SOLID_MATS = new Set(['daisy', 'tulip', 'sunflower', 'orchid', 'carpet', 'lantern', 'bed']);
+
+function setWorldBlock(x, y, z, mat) {
+  const key = `${x},${y},${z}`;
+  removeWorldBlock(x, y, z);
+  let mesh;
+  if (mat === 'door' || mat === 'door_top') {
+    mesh = new THREE.Mesh(DOOR_GEO, BLOCK_MATS.door);
+    mesh.userData = { isDoor: true, x, y, z, key };
+  } else if (mat === 'crafting') {
+    mesh = new THREE.Mesh(CUBE_GEO, BLOCK_MATS.crafting);
+  } else if (['daisy','tulip','sunflower','orchid','bed','chest','lantern','carpet'].includes(mat)) {
+    mesh = createFurnitureOrFlower(mat);
+  } else {
+    mesh = new THREE.Mesh(CUBE_GEO, BLOCK_MATS[mat] || BLOCK_MATS.oak);
+  }
+  mesh.position.set(x, y + 0.5, z);
+  blocksGroup.add(mesh);
+  worldBlocks.set(key, { mesh, mat, open: false, solid: !NON_SOLID_MATS.has(mat) });
+}
+
+function removeWorldBlock(x, y, z) {
+  const key = `${x},${y},${z}`;
+  const prev = worldBlocks.get(key);
+  if (prev) {
+    blocksGroup.remove(prev.mesh);
+    worldBlocks.delete(key);
+  }
+}
+
+function clearWorld(shouldSync) {
+  worldBlocks.forEach(b => blocksGroup.remove(b.mesh));
+  worldBlocks.clear();
+  while (mobsGroup.children.length) mobsGroup.remove(mobsGroup.children[0]);
+  friendlyMobs = [];
+  if (shouldSync) {
+    sendToMik({ type: 'clearWorld' });
+    saveLocalState(true);
+    showToast('🧹 Світ очищено! Можна будувати з чистого аркуша.');
+  }
+}
+
+function makeNameSprite(text) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(17,24,39,0.75)';
+  ctx.fillRect(28, 12, 200, 40);
+  ctx.fillStyle = '#FEC830';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, 128, 41);
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(1.5, 0.38, 1);
+  return sp;
+}
+
+function createCuteAgentMesh() {
+  const g = new THREE.Group();
+  const sand = new THREE.MeshLambertMaterial({ color: 0xD6CFC2 });
+  const slate = new THREE.MeshLambertMaterial({ color: 0x7A828E });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x4B5563 });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x22D3EE });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.42), slate);
+  body.position.y = 0.52;
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.44), sand);
+  chest.position.y = 0.56;
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.48, 0.46), sand);
+  head.position.y = 1.04;
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.14), new THREE.MeshLambertMaterial({ color: 0xB8AFA0 }));
+  nose.position.set(0, 0.96, -0.26);
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.04), eyeMat);
+  eyeL.position.set(-0.13, 1.09, -0.23);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.13;
+
+  const ant = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.06), dark);
+  ant.position.set(0, 1.38, 0);
+  const antTip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), eyeMat);
+  antTip.position.set(0, 1.48, 0);
+
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.46, 0.16), dark);
+  armL.position.set(-0.37, 0.52, 0);
+  const armR = armL.clone(); armR.position.x = 0.37;
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.24, 0.19), dark);
+  legL.position.set(-0.15, 0.12, 0);
+  const legR = legL.clone(); legR.position.x = 0.15;
+
+  const tag = makeNameSprite('🤖 Агент');
+  tag.position.set(0, 1.82, 0);
+
+  g.add(body, chest, head, nose, eyeL, eyeR, ant, antTip, armL, armR, legL, legR, tag);
+  g.visible = false;
+  return g;
+}
+
+function spawnFriendlyMob(kind, x, z) {
+  const g = new THREE.Group();
+  if (kind === 'dog') {
+    const fur = new THREE.MeshLambertMaterial({ color: 0xE5E7EB });
+    const collar = new THREE.MeshLambertMaterial({ color: 0xEF4444 });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x1F2937 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.78), fur);
+    body.position.y = 0.52;
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.14), collar);
+    col.position.set(0, 0.56, -0.34);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.4), fur);
+    head.position.set(0, 0.66, -0.52);
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.2), new THREE.MeshLambertMaterial({ color: 0xCBD5E1 }));
+    snout.position.set(0, 0.58, -0.78);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.35), fur);
+    tail.position.set(0, 0.62, 0.5); tail.rotation.x = 0.5;
+    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), dark); e1.position.set(-0.12, 0.72, -0.73);
+    const e2 = e1.clone(); e2.position.x = 0.12;
+    g.add(body, col, head, snout, tail, e1, e2);
+    [[-0.14,-0.26],[0.14,-0.26],[-0.14,0.26],[0.14,0.26]].forEach(([lx,lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.14), fur);
+      leg.position.set(lx, 0.16, lz); g.add(leg);
+    });
+  } else if (kind === 'cat') {
+    const orange = new THREE.MeshLambertMaterial({ color: 0xFB923C });
+    const cream = new THREE.MeshLambertMaterial({ color: 0xFEF3C7 });
+    const green = new THREE.MeshBasicMaterial({ color: 0x22C55E });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.72), orange);
+    body.position.y = 0.42;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.32), orange);
+    head.position.set(0, 0.52, -0.46);
+    const earL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.08), cream); earL.position.set(-0.11, 0.71, -0.44);
+    const earR = earL.clone(); earR.position.x = 0.11;
+    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.04), green); e1.position.set(-0.09, 0.54, -0.63);
+    const e2 = e1.clone(); e2.position.x = 0.09;
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), orange); tail.position.set(0, 0.62, 0.36); tail.rotation.x = -0.35;
+    g.add(body, head, earL, earR, e1, e2, tail);
+    [[-0.11,-0.24],[0.11,-0.24],[-0.11,0.24],[0.11,0.24]].forEach(([lx,lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.1), cream);
+      leg.position.set(lx, 0.14, lz); g.add(leg);
+    });
+  } else {
+    const wool = new THREE.MeshLambertMaterial({ color: 0xF8FAFC });
+    const face = new THREE.MeshLambertMaterial({ color: 0xD6C4B0 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.96), wool);
+    body.position.y = 0.68;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.46), face);
+    head.position.set(0, 0.84, -0.62);
+    g.add(body, head);
+    [[-0.22,-0.3],[0.22,-0.3],[-0.22,0.3],[0.22,0.3]].forEach(([lx,lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.38, 0.16), face);
+      leg.position.set(lx, 0.19, lz); g.add(leg);
+    });
+  }
+  g.position.set(x, 0, z);
+  mobsGroup.add(g);
+  friendlyMobs.push({ kind, mesh: g, homeX: x, homeZ: z, phase: Math.random() * 10 });
+}
+
+function createHorseMesh() {
+  const g = new THREE.Group();
+  const brown = new THREE.MeshLambertMaterial({ color: 0x8B5A2B });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x4A2E14 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 1.4), brown);
+  body.position.y = 1.05;
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.7, 0.45), brown);
+  neck.position.set(0, 1.55, -0.55);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.65), brown);
+  head.position.set(0, 1.78, -0.82);
+  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.65, 0.2), dark);
+  mane.position.set(0, 1.6, -0.32);
+  g.add(body, neck, head, mane);
+  [[-0.25,-0.5],[0.25,-0.5],[-0.25,0.5],[0.25,0.5]].forEach(([lx,lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.22), dark);
+    leg.position.set(lx, 0.36, lz);
+    g.add(leg);
+  });
+  g.position.set(-4, 0, 5);
+  return g;
+}
+
+function updateAgentMesh() {
+  if (!agentMesh) return;
+  agentMesh.position.set(agent.x, agent.y, agent.z);
+  agentMesh.rotation.y = agent.yaw;
+}
+
+function isBlockedAt(nx, ny, nz) {
+  const r = 0.28;
+  const checkPts = [
+    [nx - r, nz - r], [nx + r, nz - r],
+    [nx - r, nz + r], [nx + r, nz + r]
+  ];
+  const yFeet = Math.floor(ny + 0.05);
+  const yHead = Math.floor(ny + 1.35);
+
+  for (const [px, pz] of checkPts) {
+    const bx = Math.round(px), bz = Math.round(pz);
+    for (const by of [yFeet, yHead]) {
+      const b = worldBlocks.get(`${bx},${by},${bz}`);
+      if (b && b.solid && !b.open) return true;
+    }
+  }
+  return false;
+}
+
+function init3DWorld() {
+  buildMinecraftMaterials();
+  const container = document.getElementById('threeContainer');
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87CEEB);
+  scene.fog = new THREE.Fog(0x87CEEB, 28, 75);
+
+  camera = new THREE.PerspectiveCamera(68, container.clientWidth / container.clientHeight, 0.1, 120);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const sun = new THREE.DirectionalLight(0xFFFBEB, 0.75);
+  sun.position.set(22, 40, 16);
+  scene.add(sun);
+
+  const sunBox = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 5), new THREE.MeshBasicMaterial({ color: 0xFEF08A }));
+  sunBox.position.set(30, 42, -35);
+  scene.add(sunBox);
+
+  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85 });
+  [[-16,22,-18],[12,24,-24],[25,21,8],[-22,23,14],[0,25,-30]].forEach(([cx,cy,cz]) => {
+    const cl = new THREE.Mesh(new THREE.BoxGeometry(8, 1.4, 5), cloudMat);
+    cl.position.set(cx, cy, cz);
+    scene.add(cl);
+  });
+
+  const grassTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#5D9B3A'; ctx.fillRect(0,0,16,16);
+    for (let i=0;i<30;i++) {
+      ctx.fillStyle = i%2 ? '#6DB046' : '#4E852F';
+      ctx.fillRect((i*7)%16, (i*13)%16, 2, 2);
+    }
+  });
+  grassTex.wrapS = THREE.RepeatWrapping;
+  grassTex.wrapT = THREE.RepeatWrapping;
+  grassTex.repeat.set(90, 90);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshLambertMaterial({ map: grassTex }));
+  ground.rotation.x = -Math.PI / 2;
+  scene.add(ground);
+
+  blocksGroup = new THREE.Group();
+  mobsGroup = new THREE.Group();
+  scene.add(blocksGroup);
+  scene.add(mobsGroup);
+
+  agentMesh = createCuteAgentMesh();
+  scene.add(agentMesh);
+
+  horseMesh = createHorseMesh();
+  scene.add(horseMesh);
+
+  // Mouse / Touch Look + Door Click
+  let looking = false, lx = 0, ly = 0, downX = 0, downY = 0;
+  const raycaster = new THREE.Raycaster();
+
+  container.addEventListener('pointerdown', (e) => {
+    looking = true; lx = downX = e.clientX; ly = downY = e.clientY;
+    container.setPointerCapture(e.pointerId);
+  });
+  container.addEventListener('pointermove', (e) => {
+    if (!looking) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    player.yaw -= dx * 0.0055;
+    player.pitch = Math.max(-1.25, Math.min(1.25, player.pitch - dy * 0.0055));
+  });
+  container.addEventListener('pointerup', (e) => {
+    if (!looking) return;
+    looking = false;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 8) {
+      const rect = container.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(blocksGroup.children);
+      if (hits.length && hits[0].object.userData && hits[0].object.userData.isDoor) {
+        const { x, y, z } = hits[0].object.userData;
+        const baseY = worldBlocks.has(`${x},${y-1},${z}`) && worldBlocks.get(`${x},${y-1},${z}`).mat === 'door' ? y - 1 : y;
+        toggleDoorAt(x, baseY, z);
+      }
+    }
+  });
+  container.addEventListener('pointercancel', () => { looking = false; });
+
+  // Keyboard Controls (PC)
+  let lastSpaceTime = 0;
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+    if (document.getElementById('codeOverlay').classList.contains('on')) return;
+    if (e.code === 'KeyE' && !e.repeat) {
+      e.preventDefault();
+      toggleInventory();
+      return;
+    }
+    if (document.getElementById('invModal').classList.contains('on')) return;
+
+    if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.fwd = true;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.back = true;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = true;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = true;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.down = true;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (e.repeat) {
+        if (player.flying) keys.up = true;
+        return;
+      }
+      const now = Date.now();
+      if (now - lastSpaceTime < 340) {
+        toggleFlyMode();
+        lastSpaceTime = 0;
+      } else {
+        if (player.flying) keys.up = true;
+        else if (player.y <= 0.05) player.vy = 0.16;
+        lastSpaceTime = now;
+      }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.fwd = false;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.back = false;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = false;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = false;
+    if (e.code === 'Space') keys.up = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.down = false;
+  });
+
+  // On-screen D-pad & Fly Up/Down buttons
+  document.querySelectorAll('[data-key]').forEach(btn => {
+    const k = btn.getAttribute('data-key');
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); });
+    const stop = () => { keys[k] = false; btn.classList.remove('pressed'); };
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+  });
+
+  window.addEventListener('resize', () => {
+    if (!container.clientWidth || !container.clientHeight) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  animate3D();
+}
+
+function toggleDoorAt(x, y, z) {
+  const b1 = worldBlocks.get(`${x},${y},${z}`);
+  const b2 = worldBlocks.get(`${x},${y+1},${z}`);
+  if (!b1) return;
+  const open = !b1.open;
+  [b1, b2].forEach(b => {
+    if (!b) return;
+    b.open = open;
+    b.mesh.rotation.y = open ? Math.PI / 2 : 0;
+    b.mesh.position.x = open ? x - 0.4 : x;
+    b.mesh.position.z = open ? z - 0.4 : z;
+  });
+  saveLocalState();
+  showToast(open ? '🚪 Двері відчинено! Заходь у будиночок!' : '🚪 Двері зачинено');
+}
+
+function toggleFlyMode() {
+  player.flying = !player.flying;
+  player.vy = 0;
+  if (player.flying && player.y < 1.5) player.y = 2.0;
+  document.getElementById('btnFlyToggle').classList.toggle('active', player.flying);
+  document.getElementById('btnFlyUp').style.display = player.flying ? 'flex' : 'none';
+  document.getElementById('btnFlyDown').style.display = player.flying ? 'flex' : 'none';
+  saveLocalState();
+  showToast(player.flying
+    ? '✈️ Політ УВІМКНЕНО! Затисни синю кнопку ⬆️ Вище (або Пробіл), щоб злетіти вище!'
+    : '👟 Політ вимкнено — приземляємося!');
+}
+
+function resetLook() { player.pitch = 0; }
+
+let lastPosSync = 0;
+let lastPosSave = 0;
+function animate3D() {
+  requestAnimationFrame(animate3D);
+
+  const speed = 0.13;
+  const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
+  let dx = 0, dz = 0, moved = false;
+
+  if (keys.fwd) { dx -= sinY * speed; dz -= cosY * speed; }
+  if (keys.back) { dx += sinY * speed; dz += cosY * speed; }
+  if (keys.left) { dx -= cosY * speed; dz += sinY * speed; }
+  if (keys.right) { dx += cosY * speed; dz -= sinY * speed; }
+
+  if (dx !== 0) {
+    const nx = Math.max(-45, Math.min(45, player.x + dx));
+    if (!isBlockedAt(nx, player.y, player.z) || isBlockedAt(player.x, player.y, player.z)) {
+      player.x = nx; moved = true;
+    }
+  }
+  if (dz !== 0) {
+    const nz = Math.max(-45, Math.min(45, player.z + dz));
+    if (!isBlockedAt(player.x, player.y, nz) || isBlockedAt(player.x, player.y, player.z)) {
+      player.z = nz; moved = true;
+    }
+  }
+
+  if (player.flying) {
+    if (keys.up) { player.y = Math.min(20, player.y + 0.15); moved = true; }
+    if (keys.down) { player.y = Math.max(0, player.y - 0.15); moved = true; }
+  } else {
+    player.y += player.vy;
+    if (player.y > 0) player.vy -= 0.012;
+    else { player.y = 0; player.vy = 0; }
+  }
+
+  camera.position.set(player.x, player.y + 1.65, player.z);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = player.yaw;
+  camera.rotation.x = player.pitch;
+
+  const t = Date.now() * 0.001;
+  if (horseMesh) {
+    horseMesh.position.x = -4 + Math.sin(t * 0.5) * 2.2;
+    horseMesh.rotation.y = Math.cos(t * 0.5) > 0 ? -Math.PI / 2 : Math.PI / 2;
+  }
+  friendlyMobs.forEach(m => {
+    m.mesh.position.x = m.homeX + Math.sin(t * 0.7 + m.phase) * 0.9;
+    m.mesh.position.z = m.homeZ + Math.cos(t * 0.55 + m.phase) * 0.9;
+    m.mesh.rotation.y = Math.atan2(Math.cos(t * 0.7 + m.phase), -Math.sin(t * 0.55 + m.phase));
+  });
+
+  document.getElementById('posHud').textContent = `Позиція: ${Math.round(player.x)}, ${Math.round(player.y)}, ${Math.round(player.z)}`;
+
+  if (moved) {
+    const now = Date.now();
+    if (now - lastPosSync > 180) {
+      lastPosSync = now;
+      sendToMik({ type: 'posSync', player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch } });
+    }
+    if (now - lastPosSave > 1500) {
+      lastPosSave = now;
+      saveLocalState();
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   8. CAMERA SHUTTER + IPAD GALLERY SAVE / PC DOWNLOAD
+═══════════════════════════════════════════════════════════ */
+let lastPhotoUrl = '';
+function isTouchTablet() {
+  return /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function snapCameraPhoto() {
+  const flash = document.getElementById('camFlash');
+  flash.style.display = 'block';
+  setTimeout(() => { flash.style.display = 'none'; }, 140);
+
+  renderer.render(scene, camera);
+  lastPhotoUrl = renderer.domElement.toDataURL('image/png');
+  if (isTouchTablet()) {
+    document.getElementById('savePreviewImg').src = lastPhotoUrl;
+    document.getElementById('btnNativeShare').style.display = navigator.share ? 'inline-flex' : 'none';
+    document.getElementById('saveModal').classList.add('on');
+  } else {
+    forceFileDownload();
+  }
+}
+
+function closeSaveModal() { document.getElementById('saveModal').classList.remove('on'); }
+async function shareToGallery() {
+  try {
+    const blob = await new Promise(res => renderer.domElement.toBlob(res, 'image/png'));
+    const file = new File([blob], 'GoITeens_Minecraft.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Мій світ Minecraft — GoITeens' });
+      showToast('🎉 Фото збережено!');
+    } else {
+      showToast('Затисни фото пальцем → «Зберегти у Фото»');
+    }
+  } catch (err) {
+    if (err && err.name !== 'AbortError') showToast('Затисни фото пальцем → «Зберегти у Фото»');
+  }
+}
+function forceFileDownload() {
+  if (!lastPhotoUrl) { renderer.render(scene, camera); lastPhotoUrl = renderer.domElement.toDataURL('image/png'); }
+  const a = document.createElement('a');
+  a.download = 'GoITeens_Minecraft.png';
+  a.href = lastPhotoUrl;
+  a.click();
+  showToast('📸 Фото твого світу Minecraft збережено!');
+}
+
+/* ── INIT APP ── */
+selectDrawer('player');
+renderCodeCanvas();
+renderStepUI();
+init3DWorld();
+initAccess();
+</script>
+</body>
+</html>

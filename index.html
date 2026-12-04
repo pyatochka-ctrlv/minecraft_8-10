@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GoITeens — Пульт МІКа · Діагностичне ПЗ (8–10 років)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#FEC830;--yl:#FFF5D0;--navy:#2E43A4;--navy2:#1D2E7A;--aqua:#479FDE;
+  --tx:#1A1A1A;--muted:#6E6E6E;--bg:#F4F6FB;--card:#FFFFFF;--surf:#F5F6FA;--surf2:#EAECEF;
+  --brd:#E2E6F0;--ok:#70A828;--okl:#EBF7DA;--err:#E05744;--warn:#E58845;--warnl:#FFF4E5;
+  --lilac:#653CD9;--lilacl:#F3EFFF;--teal:#0D9488;--teall:#CCFBF1;
+  --r:12px;--rl:18px;
+  --sh:0 4px 20px rgba(46,67,164,.08);
+  --tr:.18s cubic-bezier(.4,0,.2,1)
+}
+html{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px}
+body{background:var(--bg);color:var(--tx);min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:2px solid var(--brd);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px}
+.tb-left{display:flex;align-items:center;gap:12px}
+.logo-badge{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy);font-size:15px}
+.logo-pill{background:var(--y);color:#000;font-weight:800;padding:4px 10px;border-radius:8px;font-size:13px;letter-spacing:.3px}
+.client-pill{display:none;align-items:center;gap:8px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.client-pill.on{display:inline-flex}
+.tb-right{display:flex;align-items:center;gap:8px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--tr);white-space:nowrap}
+.btn-p{background:var(--y);color:var(--navy)}.btn-p:hover{background:#eeb81e;transform:translateY(-1px)}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy2)}
+.btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{background:#5e911f}
+.btn-s{background:var(--surf);color:var(--navy);border:1.5px solid var(--brd)}.btn-s:hover{background:var(--surf2)}
+.btn-o{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn-o:hover{background:var(--navy);color:#fff}
+.btn-sm{padding:7px 13px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ── SHELLS ── */
+.shell{max-width:1360px;margin:0 auto;padding:18px 20px 60px}
+.state{display:none;animation:fi .22s ease}
+.state.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── STATE 1: SETUP ── */
+.setup-card{max-width:640px;margin:20px auto;background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:28px;box-shadow:var(--sh)}
+.setup-card h1{font-size:24px;color:var(--navy);margin-bottom:6px}
+.setup-card p.sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.fg{margin-bottom:15px}
+.fl{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.fi{width:100%;padding:10px 14px;border:2px solid var(--brd);border-radius:10px;font-size:15px;font-family:inherit;outline:none;transition:var(--tr)}
+.fi:focus{border-color:var(--navy)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip-btn{flex:1;min-width:90px;border:2px solid var(--brd);background:#fff;border-radius:10px;padding:10px 12px;text-align:center;cursor:pointer;font-weight:700;font-size:14px;color:var(--tx);transition:var(--tr)}
+.chip-btn:hover{border-color:var(--y);background:var(--yl)}
+.chip-btn.sel{border-color:var(--navy);background:var(--navy);color:#fff}
+.ferr{font-size:12px;color:var(--err);margin-top:5px;display:none;font-weight:600}
+.ferr.on{display:block}
+
+/* ── STATE 2: PRESENTER VIEW ── */
+.pv-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+@media(max-width:960px){.pv-grid{grid-template-columns:1fr}}
+.pv-stage{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
+.pv-stage-hdr{background:#EEF2FF;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #C7D2FE;font-size:12px;font-weight:700;color:var(--navy)}
+.live-dot{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-family:'IBM Plex Mono',monospace;font-size:11px}
+.live-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pv-stage-body{padding:20px 22px;min-height:430px}
+.pv-stage-ftr{padding:12px 18px;border-top:1.5px solid var(--brd);background:var(--surf);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.slide-counter{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:700;color:var(--navy)}
+
+.pv-notes{background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:14px}
+.note-sec-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;font-family:'IBM Plex Mono',monospace}
+.say-box{background:var(--yl);border-left:4px solid var(--y);border-radius:0 10px 10px 0;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.55;color:#2D1B00}
+.watch-box{background:var(--surf);border:1.5px solid var(--brd);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.5;color:#374151}
+.tag-list{display:flex;flex-direction:column;gap:7px}
+.beh-tag{display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px solid var(--brd);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:13px;font-weight:600;transition:var(--tr);text-align:left;width:100%;font-family:inherit}
+.beh-tag:hover{border-color:var(--y);background:var(--yl)}
+.beh-tag.on{border-color:var(--lilac);background:var(--lilacl);color:var(--lilac)}
+.beh-tag .cnt{font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--surf2);color:var(--muted);padding:2px 7px;border-radius:99px}
+.beh-tag.on .cnt{background:var(--lilac);color:#fff}
+
+/* ── STATE 3: FINAL SALES CARD + LIVE CLIENT PREVIEW ── */
+.final-top-bar{background:#fff;border:2px solid var(--navy);border-radius:var(--rl);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
+.final-top-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crm-pill{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);padding:5px 11px;border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:700}
+.status-pill.wait{background:var(--warnl);color:#9A3412;border:1.5px solid #FDBA74}
+.status-pill.shown{background:var(--okl);color:#3F6212;border:1.5px solid #A3E635}
+.status-pill.cloud{background:#F0F9FF;color:#0369A1;border:1.5px solid #BAE6FD}
+.final-top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.final-grid{display:grid;grid-template-columns:0.85fr 1.35fr;gap:16px;align-items:start}
+@media(max-width:1060px){.final-grid{grid-template-columns:1fr}}
+.final-left-col{display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:15px 17px;box-shadow:var(--sh)}
+.panel h3{font-size:13.5px;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+
+/* ── ART TABLET PICKER (HIGH CONTRAST) ── */
+.art-box{display:none;margin-top:12px;background:#FFF7ED;border:2px solid #F97316;border-radius:12px;padding:12px 13px}
+.art-box.shake{animation:shk .35s ease;border-color:var(--err)}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.art-box-title{font-size:12px;font-weight:800;color:#9A3412;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.art-script{background:#fff;border-left:3.5px solid #F97316;border-radius:0 8px 8px 0;padding:8px 10px;font-size:12.5px;line-height:1.45;color:#431407;margin-bottom:10px}
+.art-chip{flex:1;min-width:110px;border:2px solid #F97316;background:#fff;border-radius:10px;padding:9px 11px;text-align:center;cursor:pointer;font-weight:700;font-size:13px;color:#9A3412;transition:var(--tr)}
+.art-chip:hover{background:#FFEDD5}
+.art-chip.sel{background:#0D9488;border-color:#0F766E;color:#fff;box-shadow:0 3px 10px rgba(13,148,136,.28)}
+
+.preview-panel{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
+.preview-panel-hdr{background:#EEF2FF;padding:9px 15px;border-bottom:1.5px solid #C7D2FE;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy)}
+.preview-panel-body{padding:14px;background:#fff}
+
+.mini-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:9px}
+.mm-item{background:var(--surf);border:1.5px solid var(--brd);border-radius:9px;padding:7px 10px}
+.mm-top{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.mm-tr{height:6px;background:#E2E6F0;border-radius:99px;overflow:hidden}
+.mm-fi{height:100%;border-radius:99px}
+
+.mini-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt-card{border-radius:10px;padding:8px 11px;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.mt-card.it{background:linear-gradient(135deg,#2E43A4,#1D2E7A)}
+.mt-card.art{background:linear-gradient(135deg,#E58845,#C96E2A)}
+.mt-card .v{font-size:20px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:#FEC830}
+.mt-card.art .v{color:#FFF5D0}
+.mt-card .l{font-size:11.5px;font-weight:600;opacity:.92}
+
+.alert-box{border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.5;margin-bottom:10px}
+.alert-box.warn{background:#FFFBEB;border:2px solid #F59E0B;color:#78350F}
+.alert-box.ok{background:var(--okl);border:2px solid #84CC16;color:#365314}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--brd);border-radius:10px;padding:9px 11px;margin-bottom:10px;cursor:pointer;background:#fff;transition:var(--tr)}
+.toggle-row.on{border-color:var(--lilac);background:var(--lilacl)}
+.chk-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
+.toggle-row.on .chk-box{background:var(--lilac);border-color:var(--lilac);color:#fff}
+
+/* ── INTERACTIVE TASK STYLES (SHARED WITH CLIENT) ── */
+.t-tag{display:inline-block;background:var(--yl);color:var(--navy);font-size:10.5px;font-weight:700;border-radius:5px;padding:3px 9px;margin-bottom:8px;letter-spacing:.7px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace}
+.t-h2{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px;line-height:1.25}
+.t-p{font-size:14px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.rg{display:inline-grid;gap:5px;grid-template-columns:repeat(4,54px)}
+.cell{width:54px;height:54px;border-radius:9px;background:var(--surf);border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:22px;user-select:none}
+.cell.wall{background:#374151;border-color:#1F2937}
+.cell.anim{background:var(--yl);border-color:var(--y)}
+.cell.done{background:var(--okl);border-color:var(--ok)}
+.cell.fail{background:#FEE2E2;border-color:var(--err)}
+.dir-pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;margin:6px 0}
+.db{width:44px;height:44px;border-radius:9px;font-size:19px;background:var(--surf);border:2px solid var(--brd);cursor:pointer;font-weight:700}
+.db:hover{background:var(--yl);border-color:var(--y)}
+.cmds{min-height:40px;background:var(--surf);border:2px solid var(--brd);border-radius:9px;padding:6px 10px;font-size:19px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:8px 0;color:var(--navy)}
+.prog-seq{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.prog-cmd{width:46px;height:46px;border-radius:9px;background:var(--surf);border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;font-weight:700}
+.prog-cmd:hover{background:var(--yl);border-color:var(--y)}
+.prog-cmd.sel-err{border-color:var(--err);background:#FEE2E2;color:var(--err)}
+.prog-cmd.fixed{border-color:var(--ok);background:var(--okl);color:#3F6212}
+.prog-cmd.running{border-color:var(--aqua);background:#E0F2FE}
+.fb{border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600;margin-top:10px;display:none}
+.fb.on{display:block}
+.fb.ok{background:var(--okl);color:#365314;border-left:4px solid var(--ok)}
+.fb.warn{background:#FEF3C7;color:#92400E;border-left:4px solid var(--warn)}
+
+.cg{display:grid;gap:9px}
+.c2{grid-template-columns:repeat(2,1fr)}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c4{grid-template-columns:repeat(4,1fr)}
+.c5{grid-template-columns:repeat(5,1fr)}
+.cc{border:2px solid var(--brd);border-radius:11px;padding:11px 10px;cursor:pointer;background:#fff;transition:var(--tr);display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;font-size:13px;font-weight:600;justify-content:center;user-select:none}
+.cc:hover{border-color:var(--y);background:var(--yl)}
+.cc.sel{border-color:var(--navy);background:var(--navy);color:#fff}
+.cc.ok{border-color:var(--ok)!important;background:var(--okl)!important;color:#365314!important}
+.cc .ic{font-size:24px;line-height:1}
+
+.cov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.cov{border:2.5px solid var(--brd);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;transition:var(--tr)}
+.cov:hover{transform:translateY(-2px)}
+.cov.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(46,67,164,.2)}
+.cov.ok{border-color:var(--ok)}
+.cov svg{width:100%;display:block}
+.cov-lbl{position:absolute;bottom:0;left:0;right:0;padding:4px;text-align:center;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff}
+.chk-card{border:2px solid var(--brd);border-radius:9px;padding:8px 11px;cursor:pointer;background:#fff;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600}
+.chk-card.chk{border-color:var(--navy);background:var(--navy);color:#fff}
+.chkb{width:18px;height:18px;border-radius:4px;border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.chk-card.chk .chkb{background:var(--y);border-color:var(--y);color:var(--navy)}
+
+/* ── SPLIT TEST PREVIEW ── */
+.split-wrap{margin-top:16px;border:2px dashed #94A3B8;border-radius:var(--rl);background:#fff;overflow:hidden;display:none}
+.split-wrap.on{display:block}
+.split-hdr{background:#1E293B;color:#fff;padding:8px 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.split-body{padding:18px;background:#fff}
+
+/* ── COMPACT SYMMETRICAL CLIENT PROFILE & PDF ── */
+.cp-wrap{max-width:940px;margin:0 auto;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--tx)}
+.cp-hero{background:linear-gradient(135deg,#1D2E7A 0%,#2E43A4 100%);color:#fff;border-radius:14px;padding:15px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.cp-hero-tag{display:inline-block;background:rgba(254,200,48,.22);color:#FEC830;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.8px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;margin-bottom:4px}
+.cp-hero h1{font-size:22px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:2px}
+.cp-hero-meta{font-size:12.5px;color:rgba(255,255,255,.8)}
+.cp-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cp-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 11px;border-radius:99px;font-size:11.5px;font-weight:600}
+
+.cp-main-grid{display:grid;grid-template-columns:1fr 1.08fr;gap:12px;align-items:stretch;margin-bottom:12px}
+@media(max-width:720px){.cp-main-grid{grid-template-columns:1fr}}
+.cp-box{background:#F8FAFC;border:1.5px solid var(--brd);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+.cp-box h3{font-size:13px;color:var(--navy);margin-bottom:10px;font-weight:700}
+.cp-skill{margin-bottom:9px}
+.cp-skill:last-child{margin-bottom:0}
+.cp-skill-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;margin-bottom:4px}
+.lvl-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px}
+.lvl-pill.hi{background:var(--okl);color:#3F6212}
+.lvl-pill.mid{background:#E0F2FE;color:#0369A1}
+.lvl-pill.low{background:#FEF3C7;color:#92400E}
+.cp-bar{height:7px;background:#E2E6F0;border-radius:99px;overflow:hidden}
+.cp-bar-f{height:100%;border-radius:99px}
+
+.cp-course{background:#fff;border:2.5px solid var(--y);border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(254,200,48,.16);display:flex;flex-direction:column;justify-content:center}
+.cp-course-badge{display:inline-block;align-self:flex-start;background:var(--y);color:var(--navy);font-size:10px;font-weight:800;padding:3px 10px;border-radius:99px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;margin-bottom:7px}
+.cp-course h2{font-size:21px;color:var(--navy);margin-bottom:5px}
+.cp-course-desc{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px}
+.cp-why{display:flex;flex-direction:column;gap:5px}
+.cp-why-item{display:flex;gap:7px;font-size:12.5px;line-height:1.4}
+.cp-why-item::before{content:'✓';color:var(--ok);font-weight:800;flex-shrink:0}
+
+.cp-summary{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:11px 15px;margin-bottom:12px;font-size:13px;line-height:1.5;color:#1F2937}
+.cp-summary strong{color:var(--navy);margin-right:6px;font-size:12.5px}
+
+.cp-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cp-bottom-grid.single{grid-template-columns:1fr}
+@media(max-width:720px){.cp-bottom-grid{grid-template-columns:1fr}}
+.cp-soft{background:linear-gradient(135deg,#F5F0FF,#EEF2FF);border:2px solid #C4B5FD;border-radius:14px;padding:13px 15px}
+.cp-soft h3{font-size:14px;color:#4C1D95;margin-bottom:4px}
+.cp-soft p{font-size:12.5px;line-height:1.48;color:#3B0764}
+.cp-comp{border-radius:14px;padding:13px 15px;border:1.5px solid var(--brd);background:#F8FAFC}
+.cp-comp.urgent{background:#FFFBEB;border:2px solid #F59E0B}
+.cp-comp h3{font-size:13.5px;color:var(--navy);margin-bottom:4px}
+.cp-comp.urgent h3{color:#92400E}
+.cp-comp p{font-size:12px;line-height:1.48;color:#374151}
+
+/* ── NEXT STEP BANNER (SCREEN ONLY, HIDDEN IN PDF) ── */
+.cp-next{margin-top:12px;background:linear-gradient(135deg,#EEF2FF 0%,#FFF8DB 100%);border:2px solid var(--navy);border-radius:14px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.cp-next-steps{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:700;flex-shrink:0}
+.step-done{background:var(--okl);color:#3F6212;padding:4px 9px;border-radius:99px;border:1px solid #A3E635}
+.step-arr{color:var(--navy);font-weight:800}
+.step-now{background:var(--y);color:var(--navy);padding:4px 10px;border-radius:99px;border:1.5px solid #E5B21A}
+.cp-next-txt{flex:1;min-width:240px;font-size:12.5px;line-height:1.45;color:#1F2937}
+.cp-next-txt strong{display:block;color:var(--navy);font-size:13.5px;margin-bottom:2px}
+
+/* ── SMART LINK ARCHIVE VIEWER ── */
+.archive-bar{max-width:940px;margin:0 auto 14px;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
+
+.wait-screen{text-align:center;padding:56px 24px}
+.spinner{width:46px;height:46px;border:4px solid var(--yl);border-top-color:var(--navy);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── PRINT (PDF A4) ── */
+#print-root{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body{background:#fff}
+  .topbar,.shell{display:none!important}
+  #print-root{display:block!important}
+  .no-print{display:none!important}
+  .cp-hero,.cp-bar-f,.cp-course,.cp-soft,.cp-comp,.cp-summary,.lvl-pill{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="mainTopbar">
+  <div class="tb-left">
+    <div class="logo-badge"><span class="logo-pill">GoITeens</span> <span id="topbarTitle">Пульт МІКа</span></div>
+    <div class="client-pill" id="clientPill"></div>
+  </div>
+  <div class="tb-right" id="topbarActions">
+    <button class="btn btn-s btn-sm" id="btnSplit" style="display:none" onclick="toggleSplit()">👁️ Екран клієнта поруч</button>
+    <button class="btn btn-o btn-sm" id="btnOpenWin" style="display:none" onclick="openClientWindow()">🖥️ Вікно клієнта</button>
+    <button class="btn btn-s btn-sm" onclick="if(confirm('Почати нову діагностику?'))location.href=location.origin+location.pathname">↺ Спочатку</button>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- ═══ STATE 0: ARCHIVE SMART-LINK VIEWER (?pdf=...) ═══ -->
+  <section class="state" id="st-archive">
+    <div class="archive-bar no-print">
+      <div>
+        <div style="font-weight:700;color:var(--navy);font-size:15px">📄 Збережений профіль діагностики</div>
+        <div style="font-size:12px;color:var(--muted)">Відкрито за розумним посиланням із Google Таблиці</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="savePDF()">📄 Зберегти PDF</button>
+        <button class="btn btn-s btn-sm" onclick="location.href=location.origin+location.pathname">← Нова діагностика</button>
+      </div>
+    </div>
+    <div id="archiveProfileBody"></div>
+  </section>
+
+  <!-- ═══ STATE 1: SETUP ═══ -->
+  <section class="state active" id="st-setup">
+    <div class="setup-card">
+      <h1>Налаштування діагностики (8–10 років)</h1>
+      <p class="sub">Заповніть дані учня до початку демонстрації екрану.</p>
+
+      <div class="fg">
+        <label class="fl">МІК / Менеджер (для Google Таблиці) *</label>
+        <input class="fi" id="inMik" type="text" placeholder="Ваше ім'я та прізвище (запам'ятається автоматично)" oninput="document.getElementById('errMik').classList.remove('on')">
+        <div class="ferr" id="errMik">Вкажіть ім'я та прізвище МІКа</div>
+      </div>
+
+      <div class="row2">
+        <div class="fg">
+          <label class="fl">Ім'я учня *</label>
+          <input class="fi" id="inName" type="text" placeholder="Наприклад: Софія" oninput="autoDetectGender()">
+          <div class="ferr" id="errName">Вкажіть ім'я</div>
+        </div>
+        <div class="fg">
+          <label class="fl">Прізвище учня *</label>
+          <input class="fi" id="inSurname" type="text" placeholder="Наприклад: Коваленко">
+          <div class="ferr" id="errSurname">Вкажіть прізвище</div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="fg">
+          <label class="fl">Вік *</label>
+          <div class="chips" id="ageChips">
+            <div class="chip-btn" onclick="pickAge(8,this)">8 років</div>
+            <div class="chip-btn" onclick="pickAge(9,this)">9 років</div>
+            <div class="chip-btn" onclick="pickAge(10,this)">10 років</div>
+          </div>
+          <div class="ferr" id="errAge">Оберіть вік</div>
+        </div>
+        <div class="fg">
+          <label class="fl">Стать (для відмінювання) *</label>
+          <div class="chips" id="genderChips">
+            <div class="chip-btn" id="g-f" onclick="pickGender('f')">👧 Дівчинка</div>
+            <div class="chip-btn" id="g-m" onclick="pickGender('m')">👦 Хлопчик</div>
+          </div>
+          <div class="ferr" id="errGender">Оберіть стать</div>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Пристрій для навчання *</label>
+        <div class="chips" id="devChips">
+          <div class="chip-btn sel" onclick="pickDev('pc',this)">💻 Є ПК / ноут</div>
+          <div class="chip-btn" onclick="pickDev('buy',this)">🛒 Готові придбати</div>
+          <div class="chip-btn" onclick="pickDev('tablet',this)">📱 Тільки планшет</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+        <button class="btn btn-navy" style="flex:1;padding:13px 20px" onclick="startSession(true)">🖥️ Відкрити екран клієнта та почати →</button>
+        <button class="btn btn-s" style="padding:13px 16px" onclick="startSession(false)">Тест без окремого вікна</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STATE 2: PRESENTER VIEW ═══ -->
+  <section class="state" id="st-pv">
+    <div class="pv-grid">
+      <div class="pv-stage">
+        <div class="pv-stage-hdr">
+          <span>📺 ЩО ЗАРАЗ БАЧИТЬ УЧЕНЬ (натискайте тут зі слів)</span>
+          <span class="live-dot">LIVE</span>
+        </div>
+        <div class="pv-stage-body" id="pvStageBody"></div>
+        <div class="pv-stage-ftr">
+          <button class="btn btn-s btn-sm" id="btnPrev" onclick="prevSlide()">← Назад</button>
+          <span class="slide-counter" id="slideCounter">Слайд 1 з 8</span>
+          <button class="btn btn-navy btn-sm" id="btnNext" onclick="nextSlide()">Далі →</button>
+        </div>
+      </div>
+
+      <div class="pv-notes">
+        <div>
+          <div class="note-sec-lbl">🗣️ Що сказати</div>
+          <div class="say-box" id="noteSay"></div>
+        </div>
+        <div>
+          <div class="note-sec-lbl">👀 На що звернути увагу</div>
+          <div class="watch-box" id="noteWatch"></div>
+        </div>
+        <div>
+          <div class="note-sec-lbl" id="noteTagsLbl">⚡ Швидкі відмітки поведінки</div>
+          <div class="tag-list" id="noteTags"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STATE 3: FINAL SALES CARD + LIVE CLIENT PREVIEW ═══ -->
+  <section class="state" id="st-final">
+    <div class="final-top-bar">
+      <div class="final-top-info">
+        <span class="crm-pill" id="crmBadge">Курс: —</span>
+        <span class="status-pill wait" id="clientStatusPill">⏳ Клієнт на екрані очікування</span>
+        <span class="status-pill cloud" id="sheetStatusPill" style="display:none"></span>
+      </div>
+      <div class="final-top-actions">
+        <button class="btn btn-s btn-sm" onclick="backToSlides()">← До слайдів</button>
+        <button class="btn btn-ok" id="btnReveal" onclick="revealToClient()">🚀 Показати результат клієнту</button>
+        <button class="btn btn-p" onclick="savePDF()">📄 Зберегти PDF</button>
+        <button class="btn btn-s btn-sm" onclick="copySmartLink()" title="Скопіювати розумне посилання на профіль">🔗 Посилання</button>
+      </div>
+    </div>
+
+    <div class="final-grid">
+      <div class="final-left-col">
+        <div class="panel">
+          <h3>📊 Точні % (бачить ТІЛЬКИ МІК)</h3>
+          <div class="mini-metrics" id="mikBars"></div>
+          <div class="mini-totals" id="mikTotals"></div>
+
+          <div id="artDeviceBox" class="art-box">
+            <div class="art-box-title">🎨 Обов'язково уточніть планшет перед показом *</div>
+            <div class="art-script">
+              🗣️ <strong>Скажіть клієнту:</strong> «Поки система формує результати, уточню ще один технічний момент: якщо вдома є планшет — це iPad чи Android? Це допоможе точніше налаштувати рекомендацію під ваш пристрій».
+            </div>
+            <div class="chips">
+              <div class="art-chip" id="art-ipad" onclick="setArtDevice('ipad')">🍎 iPad → Procreate</div>
+              <div class="art-chip" id="art-android" onclick="setArtDevice('android')">🤖 Android → Sketchbook</div>
+            </div>
+            <div class="ferr" id="errArtDevice">⚠️ Спочатку оберіть планшет (iPad або Android), щоб показати результат клієнту!</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>🎯 Картка продажу та рекомендації</h3>
+          <div id="mikAdviceBox"></div>
+
+          <div class="toggle-row" id="softToggleRow" onclick="toggleSoftSkills()">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#4C1D95">✨ Додати «Курс життєвих навичок»</div>
+              <div style="font-size:11.5px;color:var(--muted)" id="softToggleSub">Відмічено тегів за сесію: 0</div>
+            </div>
+            <div class="chk-box" id="softChk"></div>
+          </div>
+
+          <button class="btn btn-navy" style="width:100%" onclick="openDemoPractice()">🎮 Перейти до веб-практики →</button>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="preview-panel-hdr">
+          <span>👁️ ПОПЕРЕДНІЙ ПЕРЕГЛЯД: Який профіль побачить клієнт</span>
+          <span style="font-size:11px;color:var(--muted)">Оновлюється миттєво</span>
+        </div>
+        <div class="preview-panel-body" id="mikClientPreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SPLIT TEST PREVIEW (for slides) ═══ -->
+  <div class="split-wrap" id="splitWrap">
+    <div class="split-hdr">
+      <span>👁️ ОКРЕМЕ ВІКНО КЛІЄНТА (тестовий режим поруч)</span>
+      <button class="btn btn-s btn-sm" style="padding:3px 9px;font-size:11px" onclick="toggleSplit()">Сховати</button>
+    </div>
+    <div class="split-body" id="splitBody"></div>
+  </div>
+
+</div>
+
+<!-- ═══ PRINT ROOT (A4 PDF) ═══ -->
+<div id="print-root"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   GOOGLE SHEETS WEBHOOK URL
+═══════════════════════════════════════════════════════════ */
+const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwItefdgryxNZc9WUrjr2vmvYc4_HlTo5upVQyErRXDi6Qz8YiI5dm4ZO73ygbWhhL0/exec';
+
+/* ═══════════════════════════════════════════════════════════
+   STATE & CONFIG
+═══════════════════════════════════════════════════════════ */
+const st = {
+  sessionId: 'S_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+  mik: '',
+  name: '', surname: '', age: null, gender: null, device: 'pc',
+  date: new Date().toLocaleDateString('uk-UA'),
+  slide: 0,
+  revealed: false,
+  mood: null, // null initially — MIK chooses only if needed
+  tags: { err: 0, hint: 0, focus: 0, shy: 0 },
+  slideTags: {},
+  softOn: false,
+  artDevice: null, // null initially — mandatory if mainKey === 'art'
+  sc: { alg1: 0, sp1: 0, vis1: 0, alg2: 0, vis2: 0, cr1: 0 },
+  att: { alg1: 0, sp1: 0, alg2: 0, vis2: 0 },
+  cmds4: [], run4: false, alg1Done: false,
+  rotDone: false,
+  covSel: null, covReasons: [], covDone: false,
+  bugFixed: false, bugSelIdx: null, bugRunning: false,
+  styleDone: false,
+  chasmSel: [], chasmDone: false,
+  interest: null,
+  pct: { algo: 0, spat: 0, vis: 0, cre: 0, it: 0, art: 0 },
+  mainKey: 'minecraft',
+  softStartMode: false,
+  conflictType: 'ok'
+};
+
+let clientWin = null;
+let splitOn = false;
+
+const G4 = { robot: [4,1], batt: [1,4], walls: [[3,2],[2,3]] };
+const GT3 = { robot: [4,1], batt: [1,4], walls: [[2,2]] };
+const PROG3 = ['U','U','U','D','R','R'], PROG3_ERR = 3, PROG3_FIX = 'R';
+const ARR = { U:'↑', D:'↓', L:'←', R:'→' };
+
+/* ═══════════════════════════════════════════════════════════
+   SMART LINK ENCODE / DECODE & GOOGLE SHEETS SYNC
+═══════════════════════════════════════════════════════════ */
+function encodePdfState(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodePdfState(str) {
+  let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function buildSmartLink() {
+  const payload = {
+    n: st.name, s: st.surname, a: st.age, g: st.gender, d: st.date,
+    p: st.pct, k: st.mainKey, ad: st.artDevice || 'ipad',
+    so: st.softOn ? 1 : 0, ss: st.softStartMode ? 1 : 0,
+    ct: st.conflictType, t: st.tags
+  };
+  return window.location.origin + window.location.pathname + '?pdf=' + encodePdfState(payload);
+}
+
+function checkArtDeviceSelected() {
+  if (st.mainKey === 'art' && !st.artDevice) {
+    const err = document.getElementById('errArtDevice');
+    const box = document.getElementById('artDeviceBox');
+    if (err) err.classList.add('on');
+    if (box) {
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return false;
+  }
+  return true;
+}
+
+function copySmartLink() {
+  if (!checkArtDeviceSelected()) return;
+  const link = buildSmartLink();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => alert('✅ Розумне посилання скопійовано! За ним завжди можна відкрити профіль та зберегти PDF.'));
+  } else {
+    prompt('Скопіюйте розумне посилання:', link);
+  }
+}
+
+async function syncToSheet() {
+  const pill = document.getElementById('sheetStatusPill');
+  if (!SHEET_WEBHOOK_URL) {
+    if (pill) { pill.style.display = 'inline-flex'; pill.textContent = '⚙️ Таблиця ще не підключена'; }
+    return;
+  }
+  if (pill) { pill.style.display = 'inline-flex'; pill.textContent = '☁️ Зберігаємо в таблицю…'; }
+
+  const devMap = { pc: 'Є ПК / ноут', buy: 'Готові придбати', tablet: 'Тільки планшет' };
+  const tagParts = [];
+  if (st.tags.err) tagParts.push(`боїться помилки: ${st.tags.err}`);
+  if (st.tags.hint) tagParts.push(`чекає підказки: ${st.tags.hint}`);
+  if (st.tags.focus) tagParts.push(`фокус: ${st.tags.focus}`);
+  if (st.tags.shy) tagParts.push(`соромиться: ${st.tags.shy}`);
+
+  const rowPayload = {
+    sessionId: st.sessionId,
+    timestamp: new Date().toLocaleString('uk-UA'),
+    mik: st.mik || '—',
+    fullName: `${st.name} ${st.surname}`,
+    age: st.age,
+    device: devMap[st.device] || st.device,
+    algo: st.pct.algo,
+    spat: st.pct.spat,
+    vis: st.pct.vis,
+    cre: st.pct.cre,
+    it: st.pct.it,
+    art: st.pct.art,
+    interest: st.interest ? getCourseTitle(st.interest, false) : '—',
+    crmCourse: getCourseTitle(st.mainKey, true),
+    softStart: st.softStartMode,
+    softSkills: st.softOn,
+    tagsText: tagParts.join(', ') || '—',
+    pdfLink: buildSmartLink()
+  };
+
+  try {
+    await fetch(SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(rowPayload)
+    });
+    if (pill) pill.textContent = '☁️ Збережено в таблицю';
+  } catch (e) {
+    if (pill) pill.textContent = '⚠️ Помилка запису в таблицю';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UKRAINIAN GENDER & DECLENSION HELPERS
+═══════════════════════════════════════════════════════════ */
+const FEMALE_NAMES = new Set([
+  'анна','аня','катерина','катя','марія','маша','наталія','наташа','олена','лена','ірина','іра',
+  'тетяна','таня','юлія','юля','вікторія','віка','аліна','аліса','дарина','даша','валерія','лера',
+  'ксенія','ксюша','поліна','соня','софія','діана','кристина','христина','єва','ева','мілана','злата',
+  'оксана','людмила','арина','василина','галина','інна','регіна','сніжана','тіна','ніка','настя',
+  'анастасія','уляна','мирослава','лариса','надія','ольга','оля','рита','маргарита','лілія','ліза',
+  'єлизавета','тоня','ніна','віра','роксолана','ярослава','богдана','соломія','веселина','кіра','майя','таїсія'
+]);
+const MALE_EXCEPTIONS = new Set([
+  'микита','нікіта','ілля','лука','сава','хома','кузьма','микола',
+  'костя','діма','ваня','міша','вова','рома','юра','паша','даня','тьома','льоша',
+  'петя','вася','коля','толя','гриша','гріша','федя','боря','льоня','гена','стьопа',
+  'тіма','серьожа','сєрьожа','антоша','ілюша','гоша','кирюша','вітя','сеня','сєня','данилка','мишко'
+]);
+const UNISEX_NAMES = new Set(['саша','женя','валя','алекс','слава','шура']);
+
+function detectGender(name) {
+  const n = (name || '').trim().toLowerCase();
+  if (n.length < 2) return null;
+  if (UNISEX_NAMES.has(n)) return null;
+  if (MALE_EXCEPTIONS.has(n)) return 'm';
+  if (FEMALE_NAMES.has(n)) return 'f';
+  if (n.endsWith('а') || n.endsWith('я')) return 'f';
+  return 'm';
+}
+
+function gForm(m, f) { return st.gender === 'f' ? f : m; }
+
+function declineFirstName(name) {
+  const n = (name || '').trim();
+  const low = n.toLowerCase();
+  const map = {
+    'олексій':'Олексія','олександр':'Олександра','максим':'Максима','дмитро':'Дмитра','іван':'Івана',
+    'михайло':'Михайла','богдан':'Богдана','андрій':'Андрія','денис':'Дениса','артем':'Артема',
+    'микита':'Микити','нікіта':'Нікіти','роман':'Романа','владислав':'Владислава','влад':'Влада',
+    'володимир':'Володимира','ярослав':'Ярослава','тарас':'Тараса','сергій':'Сергія','юрій':'Юрія',
+    'євген':'Євгена','женя':'Жені','олег':'Олега','костянтин':'Костянтина','антон':'Антона','данило':'Данила',
+    'кирило':'Кирила','марко':'Марка','тимур':'Тимура','руслан':'Руслана','назар':'Назара','ілля':'Іллі',
+    'костя':'Кості','діма':'Діми','ваня':'Вані','міша':'Міші','вова':'Вови','рома':'Роми','юра':'Юри',
+    'паша':'Паші','даня':'Дані','тьома':'Тьоми','льоша':'Льоші','петя':'Петі','вася':'Васі','коля':'Колі',
+    'толя':'Толі','гриша':'Гриші','гріша':'Гріші','стьопа':'Стьопи','тіма':'Тіми','вітя':'Віті','саша':'Саші',
+    'анна':'Анни','аня':'Ані','катерина':'Катерини','катя':'Каті','марія':'Марії','маша':'Маші',
+    'олена':'Олени','ірина':'Ірини','тетяна':'Тетяни','юлія':'Юлії','вікторія':'Вікторії','віка':'Віки',
+    'аліна':'Аліни','аліса':'Аліси','дарина':'Дарини','даша':'Даші','валерія':'Валерії','лера':'Лери',
+    'ксенія':'Ксенії','поліна':'Поліни','соня':'Соні','софія':'Софії','діана':'Діани','єва':'Єви',
+    'мілана':'Мілани','злата':'Злати','оксана':'Оксани','настя':'Насті','анастасія':'Анастасії',
+    'уляна':'Уляни','ольга':'Ольги','оля':'Олі','маргарита':'Маргарити','ліза':'Лізи','кіра':'Кіри'
+  };
+  if (map[low]) return map[low];
+  if (low.endsWith('ія')) return n.slice(0,-2) + 'ії';
+  if (low.endsWith('га')) return n.slice(0,-1) + 'и';
+  if (low.endsWith('ка')) return n.slice(0,-1) + 'и';
+  if (low.endsWith('а')) return n.slice(0,-1) + 'и';
+  if (low.endsWith('я')) return n.slice(0,-1) + 'і';
+  if (low.endsWith('й') || low.endsWith('ь')) return n.slice(0,-1) + 'я';
+  if (low.endsWith('о')) return n.slice(0,-1) + 'а';
+  return st.gender === 'm' ? n + 'а' : n;
+}
+
+function declineSurname(surname) {
+  const s = (surname || '').trim();
+  if (!s) return '';
+  const low = s.toLowerCase();
+  if (low.endsWith('ко') || low.endsWith('енко')) {
+    return st.gender === 'm' ? s.slice(0,-1) + 'а' : s;
+  }
+  if (st.gender === 'f') {
+    if (low.endsWith('ова') || low.endsWith('ева') || low.endsWith('єва') || low.endsWith('іна') || low.endsWith('ина')) {
+      return s.slice(0,-1) + 'ої';
+    }
+    if (low.endsWith('ська') || low.endsWith('цька') || low.endsWith('зька') || low.endsWith('ая')) {
+      return s.slice(0,-1) + 'ої';
+    }
+    if (low.endsWith('а')) return s.slice(0,-1) + 'и';
+    if (low.endsWith('я')) return s.slice(0,-1) + 'і';
+    return s;
+  } else {
+    if (low.endsWith('ський') || low.endsWith('цький') || low.endsWith('зький') || low.endsWith('ий')) {
+      return s.slice(0,-2) + 'ого';
+    }
+    if (low.endsWith('ій')) return s.slice(0,-2) + 'ія';
+    if (low.endsWith('ь')) return s.slice(0,-1) + 'я';
+    if (low.endsWith('а')) return s.slice(0,-1) + 'и';
+    if (low.endsWith('я')) return s.slice(0,-1) + 'і';
+    if (/[бвгґджзклмнпрстфхцчшщ]$/.test(low)) return s + 'а';
+    return s;
+  }
+}
+
+function fullGenitiveName() {
+  const fn = declineFirstName(st.name);
+  const sn = declineSurname(st.surname);
+  return sn ? `${fn} ${sn}` : fn;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SETUP HANDLERS
+═══════════════════════════════════════════════════════════ */
+function autoDetectGender() {
+  const val = document.getElementById('inName').value.trim();
+  if (val.length < 2) { pickGender(null); return; }
+  pickGender(detectGender(val));
+}
+function pickGender(g) {
+  st.gender = g;
+  document.getElementById('g-f').classList.toggle('sel', g === 'f');
+  document.getElementById('g-m').classList.toggle('sel', g === 'm');
+  if (g) document.getElementById('errGender').classList.remove('on');
+}
+function pickAge(a, el) {
+  st.age = a;
+  document.querySelectorAll('#ageChips .chip-btn').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('errAge').classList.remove('on');
+}
+function pickDev(d, el) {
+  st.device = d;
+  document.querySelectorAll('#devChips .chip-btn').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function startSession(openWin) {
+  const mikVal = document.getElementById('inMik').value.trim();
+  const n = document.getElementById('inName').value.trim();
+  const s = document.getElementById('inSurname').value.trim();
+  let ok = true;
+  if (!mikVal) { document.getElementById('errMik').classList.add('on'); ok = false; } else document.getElementById('errMik').classList.remove('on');
+  if (!n) { document.getElementById('errName').classList.add('on'); ok = false; } else document.getElementById('errName').classList.remove('on');
+  if (!s) { document.getElementById('errSurname').classList.add('on'); ok = false; } else document.getElementById('errSurname').classList.remove('on');
+  if (!st.age) { document.getElementById('errAge').classList.add('on'); ok = false; } else document.getElementById('errAge').classList.remove('on');
+  if (!st.gender) { document.getElementById('errGender').classList.add('on'); ok = false; } else document.getElementById('errGender').classList.remove('on');
+  if (!ok) return;
+
+  st.mik = mikVal;
+  try { localStorage.setItem('goiteens_mik_name', mikVal); } catch(e){}
+
+  st.name = n; st.surname = s;
+  const devLbl = st.device === 'pc' ? 'ПК' : st.device === 'buy' ? 'Готові купити' : 'Тільки планшет';
+  const pill = document.getElementById('clientPill');
+  pill.textContent = `${st.name} ${st.surname} · ${st.age} р. · ${devLbl}`;
+  pill.classList.add('on');
+  document.getElementById('btnSplit').style.display = 'inline-flex';
+  document.getElementById('btnOpenWin').style.display = 'inline-flex';
+
+  showState('st-pv');
+  st.slide = 0;
+  renderSlide();
+  if (openWin) openClientWindow();
+}
+
+function showState(id) {
+  document.querySelectorAll('.state').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CLIENT WINDOW SYNC (POPUP + SPLIT FALLBACK)
+═══════════════════════════════════════════════════════════ */
+function openClientWindow() {
+  try {
+    clientWin = window.open('', 'GoITeensClient', 'width=1120,height=780');
+    if (!clientWin || clientWin.closed) throw new Error('blocked');
+    const styles = document.querySelector('style').innerHTML;
+    clientWin.document.open();
+    clientWin.document.write(`<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>GoITeens — Діагностика</title>
+      <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+      <style>${styles} body{background:#fff;padding:18px 24px} .c-hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #E2E6F0;padding-bottom:10px;margin-bottom:16px} .c-prog{flex:1;max-width:340px;height:7px;background:#EEF2FF;border-radius:99px;overflow:hidden;margin-left:16px} .c-prog-f{height:100%;background:#FEC830;transition:width .35s}</style>
+      </head><body>
+      <div class="c-hdr"><div class="logo-badge"><span class="logo-pill">GoITeens</span> Діагностична подорож</div><div class="c-prog"><div class="c-prog-f" id="cProg" style="width:10%"></div></div></div>
+      <div id="cRoot"></div></body></html>`);
+    clientWin.document.close();
+    syncClient();
+  } catch (e) {
+    if (!splitOn) toggleSplit();
+  }
+}
+
+function toggleSplit() {
+  splitOn = !splitOn;
+  document.getElementById('splitWrap').classList.toggle('on', splitOn);
+  syncClient();
+}
+
+function syncClient() {
+  let html = '';
+  let pct = Math.round((st.slide / 8) * 100);
+  if (st.slide < 8) {
+    html = document.getElementById('pvStageBody').innerHTML;
+  } else if (!st.revealed) {
+    pct = 95;
+    html = `<div class="wait-screen"><div class="spinner"></div><h2 class="t-h2">Готуємо персональний digital-профіль ${fullGenitiveName()}…</h2><p class="t-p">Ще кілька секунд — аналізуємо твої сильні сторони та підбираємо найкращий напрям!</p></div>`;
+  } else {
+    pct = 100;
+    html = buildClientProfileHTML(true);
+  }
+
+  if (splitOn) document.getElementById('splitBody').innerHTML = html;
+  if (clientWin && !clientWin.closed) {
+    const r = clientWin.document.getElementById('cRoot');
+    const p = clientWin.document.getElementById('cProg');
+    if (r) r.innerHTML = html;
+    if (p) p.style.width = pct + '%';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRESENTER SLIDES (0..7)
+═══════════════════════════════════════════════════════════ */
+function getNotes(idx) {
+  const ready = gForm('Готовий', 'Готова');
+  const notes = [
+    {
+      say: `«Привіт, ${st.name}! Сьогодні ми пограємо у 6 коротких завдань. Тут немає правильних чи неправильних відповідей — просто кажи вголос, що обираєш, а я буду натискати на екрані. ${ready}?»`,
+      watch: `Створіть легку атмосферу. За бажанням відмітьте настрій ${declineFirstName(st.name)} на старті — чи легко йде на контакт.`,
+      isIntro: true
+    },
+    {
+      say: `«Допоможи роботу дістатися до батареї, оминаючи стіни! Диктуй мені кроки: вгору, вправо, вниз чи вліво — а потім запустимо програму.»`,
+      watch: `Чи планує маршрут наперед, чи диктує навмання. Як реагує, якщо робот врізався у стіну.`
+    },
+    {
+      say: `«Уяви, що ми повернули цю блакитну фігуру на столі за годинниковою стрілкою. Який із чотирьох варіантів вийде?»`,
+      watch: `Швидкість просторової уяви. Якщо вагається — підбадьорте, тут важлива перша інтуїція.`
+    },
+    {
+      say: `«Три дизайнери зробили обкладинки для гри "Космічна експедиція". Яка, на твою думку, найкраща? А чому саме вона?»`,
+      watch: `Чи помічає контраст, читабельність заголовка та головного героя.`
+    },
+    {
+      say: `«У програмі робота є одна помилка — через неї він іде не туди. Давай натиснемо "Перевірити маршрут", знайдемо помилкову стрілку і замінимо її!»`,
+      watch: `Чудовий тест на готовність до Roblox/Frontend: вміння знайти й виправити помилку в алгоритмі.`
+    },
+    {
+      say: `«Художник малює затишний чарівний ліс. Але одна деталь тут точно не пасує до стилю. Знайди зайву!»`,
+      watch: `Швидке відчуття стилю та доречності деталей (візуальне мислення).`
+    },
+    {
+      say: `«Герою треба перебратися через прірву. Обери рівно 3 способи, які справді спрацюють!»`,
+      watch: `Гнучкість мислення та вміння відкидати неробочі ідеї.`
+    },
+    {
+      say: `«І останнє, найцікавіше питання! Що з цього тобі хотілося б навчитися створювати найбільше прямо зараз?»`,
+      watch: `Зафіксуйте щирий інтерес — доступні лише курси, що підходять за віком та пристроєм.`
+    }
+  ];
+  return notes[idx];
+}
+
+function renderSlide() {
+  document.getElementById('slideCounter').textContent = `Слайд ${st.slide + 1} з 8`;
+  document.getElementById('btnPrev').disabled = st.slide === 0;
+  document.getElementById('btnNext').textContent = st.slide === 7 ? 'Завершити діагностику →' : 'Далі →';
+
+  const n = getNotes(st.slide);
+  document.getElementById('noteSay').textContent = n.say;
+  document.getElementById('noteWatch').textContent = n.watch;
+  renderNotesTags(n.isIntro);
+
+  const b = document.getElementById('pvStageBody');
+  if (st.slide === 0) {
+    b.innerHTML = `<div style="text-align:center;padding:24px 10px">
+      <div style="font-size:50px;margin-bottom:12px">🤖 🔄 🎨 🔍 🌋</div>
+      <h2 class="t-h2" style="font-size:26px;margin-bottom:12px">Привіт, ${st.name}! 👋</h2>
+      <div style="background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;padding:18px;max-width:520px;margin:0 auto;text-align:left;font-size:15px;line-height:1.65">
+        Сьогодні на тебе чекають <strong>6 коротких інтерактивних завдань</strong>: будеш керувати роботом, крутити фігури, оцінювати обкладинки ігор та рятувати героя!<br><br>
+        Тут <strong>немає поганих відповідей</strong> — просто кажи вголос, що обираєш, а я буду натискати! 🚀
+      </div>
+    </div>`;
+  } else if (st.slide === 1) {
+    b.innerHTML = `<div class="t-tag">Завдання 1 · Алгоритмічне мислення</div>
+      <h2 class="t-h2">Допоможи роботу дістатися до батареї 🤖</h2>
+      <p class="t-p">Склади маршрут із команд, щоб робот дійшов до батареї та оминув стіни.</p>
+      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
+        <div><div class="rg" id="grid4"></div><div style="font-size:11.5px;color:var(--muted);margin-top:6px">🤖 Робот · 🔋 Батарея · 🧱 Стіна</div></div>
+        <div style="flex:1;min-width:190px">
+          <div class="dir-pad"><div></div><button class="db" onclick="addC4('U')">↑</button><div></div><button class="db" onclick="addC4('L')">←</button><div></div><button class="db" onclick="addC4('R')">→</button><div></div><button class="db" onclick="addC4('D')">↓</button><div></div></div>
+          <div class="cmds" id="cmds4"></div>
+          <div style="display:flex;gap:8px"><button class="btn btn-p btn-sm" onclick="runG4()">▶ Запустити</button><button class="btn btn-s btn-sm" onclick="clearC4()">✕ Очистити</button></div>
+        </div>
+      </div><div class="fb" id="fb1"></div>`;
+    buildGrid('grid4', G4.robot, G4.batt, G4.walls);
+    renderCmds4();
+  } else if (st.slide === 2) {
+    b.innerHTML = `<div class="t-tag">Завдання 2 · Просторове мислення</div>
+      <h2 class="t-h2">Знайди фігуру після повороту на 90° 🔄</h2>
+      <p class="t-p">Уяви, що фігуру повернули на столі за годинниковою стрілкою. Який варіант вийде?</p>
+      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
+        <div><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px">Оригінал:</div><div id="rotOrig"></div></div>
+        <div style="flex:1;min-width:240px"><div class="cg c2" id="rotOpts"></div></div>
+      </div><div class="fb" id="fb2"></div>`;
+    buildRot();
+  } else if (st.slide === 3) {
+    b.innerHTML = `<div class="t-tag">Завдання 3 · Візуальне мислення</div>
+      <h2 class="t-h2">Обери найкращу обкладинку гри 🎨</h2>
+      <p class="t-p">Яка обкладинка для гри <strong>«Космічна експедиція»</strong> найкраще привертає увагу?</p>
+      <div class="cov-grid" id="covGrid"></div>
+      <div id="covReasonWrap" style="display:${st.covSel?'block':'none'};margin-top:10px">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px">Чому ця обкладинка краща? (обери 1–3 причини):</div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="covReasons"></div>
+      </div><div class="fb" id="fb3"></div>`;
+    buildCovers();
+  } else if (st.slide === 4) {
+    b.innerHTML = `<div class="t-tag">Завдання 4 · Пошук помилки (Алгоритми)</div>
+      <h2 class="t-h2">Знайди помилку в командах робота 🛠️</h2>
+      <p class="t-p">Одна команда веде не туди. Перевір маршрут, натисни на помилкову команду і заміни її.</p>
+      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
+        <div><div class="rg" id="grid3"></div><button class="btn btn-o btn-sm" style="margin-top:8px" onclick="runBugAnim()">▶ Перевірити маршрут</button></div>
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy)">Програма робота:</div>
+          <div class="prog-seq" id="progSeq"></div>
+          <div id="repWrap" style="display:none"><div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px">Замінити на:</div><div style="display:flex;gap:6px" id="repOpts"></div></div>
+        </div>
+      </div><div class="fb" id="fb4"></div>`;
+    buildGrid('grid3', GT3.robot, GT3.batt, GT3.walls);
+    buildBugSeq();
+  } else if (st.slide === 5) {
+    b.innerHTML = `<div class="t-tag">Завдання 5 · Відчуття стилю</div>
+      <h2 class="t-h2">Знайди деталь, що не пасує до стилю 🔍</h2>
+      <p class="t-p">Художник малює <strong>чарівний казковий ліс</strong>. Один елемент вибивається з настрою. Який?</p>
+      <div class="cg c5" id="styleGrid"></div><div class="fb" id="fb5"></div>`;
+    buildStyle();
+  } else if (st.slide === 6) {
+    b.innerHTML = `<div class="t-tag">Завдання 6 · Креативне мислення</div>
+      <h2 class="t-h2">Допоможи герою перебратися через прірву 🌋</h2>
+      <p class="t-p">Обери <strong>рівно 3 способи</strong>, які справді допоможуть перебратися на інший бік.</p>
+      <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:8px" id="chasmCnt">Обрано: ${st.chasmSel.length} / 3</div>
+      <div class="cg c4" id="chasmGrid"></div><div class="fb" id="fb6"></div>`;
+    buildChasm();
+  } else if (st.slide === 7) {
+    b.innerHTML = `<div class="t-tag">Фінальне питання</div>
+      <h2 class="t-h2">Що тобі хотілося б навчитися створювати найбільше? ⭐</h2>
+      <p class="t-p">Обери один напрям, від якого найбільше горять очі!</p>
+      <div class="cg c3" id="intGrid"></div><div class="fb" id="fb7"></div>`;
+    buildInterests();
+  }
+  syncClient();
+}
+
+function renderNotesTags(isIntro) {
+  const lbl = document.getElementById('noteTagsLbl');
+  const box = document.getElementById('noteTags');
+  if (isIntro) {
+    lbl.textContent = '😊 Загальний настрій на старті (опційно)';
+    box.innerHTML = `
+      <button class="beh-tag ${st.mood==='open'?'on':''}" onclick="setMood('open')"><span>😊 Легко йде на контакт</span></button>
+      <button class="beh-tag ${st.mood==='shy'?'on':''}" onclick="setMood('shy')"><span>🤫 Соромиться / напружен${gForm('ий','а')}</span><span class="cnt">+1</span></button>`;
+  } else {
+    lbl.textContent = '⚡ Швидкі відмітки поведінки (опційно)';
+    const defs = [
+      { k:'err', t:'🔄 Боїться помилки / хоче переробити' },
+      { k:'hint', t:'🤝 Чекає підказки / вагається' },
+      { k:'focus', t:`🦋 Втратив${gForm('','ла')} фокус / відволікається` },
+      { k:'shy', t:`🤫 Затиснут${gForm('ий','а')} / відповідає дуже тихо` }
+    ];
+    box.innerHTML = defs.map(d => {
+      const on = !!st.slideTags[`${st.slide}_${d.k}`];
+      return `<button class="beh-tag ${on?'on':''}" onclick="toggleTag('${d.k}')"><span>${d.t}</span><span class="cnt">${st.tags[d.k]}</span></button>`;
+    }).join('');
+  }
+}
+
+function setMood(m) {
+  if (st.mood === m) {
+    if (m === 'shy') st.tags.shy = Math.max(0, st.tags.shy - 1);
+    st.mood = null;
+  } else {
+    if (st.mood === 'shy') st.tags.shy = Math.max(0, st.tags.shy - 1);
+    if (m === 'shy') st.tags.shy++;
+    st.mood = m;
+  }
+  renderNotesTags(true);
+}
+
+function toggleTag(k) {
+  const key = `${st.slide}_${k}`;
+  if (st.slideTags[key]) { st.slideTags[key] = false; st.tags[k] = Math.max(0, st.tags[k] - 1); }
+  else { st.slideTags[key] = true; st.tags[k]++; }
+  renderNotesTags(false);
+}
+
+function prevSlide() { if (st.slide > 0) { st.slide--; renderSlide(); } }
+function nextSlide() {
+  if (st.slide === 3 && st.covSel && !st.covDone) scoreCovers();
+  if (st.slide === 6 && st.chasmSel.length > 0 && !st.chasmDone) scoreChasm();
+  if (st.slide === 7) {
+    if (!st.interest) { showFB('fb7','warn','Оберіть один варіант інтересу.'); return; }
+    st.slide = 8;
+    st.revealed = false;
+    calcResults();
+    renderFinalMik();
+    showState('st-final');
+    syncClient();
+    return;
+  }
+  st.slide++;
+  renderSlide();
+}
+function backToSlides() { st.slide = 7; showState('st-pv'); renderSlide(); }
+
+/* ═══════════════════════════════════════════════════════════
+   TASK LOGIC
+═══════════════════════════════════════════════════════════ */
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+function showFB(id, t, m){ const e = document.getElementById(id); if(e){ e.className='fb on '+t; e.textContent=m; } syncClient(); }
+function score3(a){ return a<=1?3:a===2?2:1; }
+
+function buildGrid(id, robot, batt, walls) {
+  const g = document.getElementById(id); if(!g) return; g.innerHTML='';
+  for(let r=1;r<=4;r++) for(let c=1;c<=4;c++){
+    const d = document.createElement('div'); d.className='cell'; d.id=`${id}-${r}-${c}`;
+    if(r===robot[0]&&c===robot[1]) d.textContent='🤖';
+    else if(r===batt[0]&&c===batt[1]) d.textContent='🔋';
+    else if(walls.some(w=>w[0]===r&&w[1]===c)){ d.classList.add('wall'); d.textContent='🧱'; }
+    g.appendChild(d);
+  }
+}
+function mv(p, cmd){ let [r,c]=p; if(cmd==='U')r--; else if(cmd==='D')r++; else if(cmd==='L')c--; else c++; return [r,c]; }
+function setCell(id,r,c,cls,txt){ const e=document.getElementById(`${id}-${r}-${c}`); if(e){ e.className='cell '+cls; e.textContent=txt; } }
+
+function addC4(d){ if(st.run4)return; st.cmds4.push(d); renderCmds4(); syncClient(); }
+function clearC4(){ st.cmds4=[]; buildGrid('grid4',G4.robot,G4.batt,G4.walls); renderCmds4(); const f=document.getElementById('fb1'); if(f)f.className='fb'; syncClient(); }
+function renderCmds4(){ const e=document.getElementById('cmds4'); if(e) e.innerHTML = st.cmds4.length ? st.cmds4.map(c=>`<span>${ARR[c]}</span>`).join(' ') : '<span style="font-size:12px;color:var(--muted)">Програма порожня…</span>'; }
+async function runG4(){
+  if(st.run4||!st.cmds4.length) return;
+  st.run4=true; buildGrid('grid4',G4.robot,G4.batt,G4.walls);
+  if(!st.alg1Done) st.att.alg1++;
+  let pos=[...G4.robot];
+  for(const cmd of st.cmds4){
+    setCell('grid4',pos[0],pos[1],'',(pos[0]===G4.batt[0]&&pos[1]===G4.batt[1])?'🔋':'');
+    const [nr,nc]=mv(pos,cmd);
+    if(nr<1||nr>4||nc<1||nc>4||G4.walls.some(w=>w[0]===nr&&w[1]===nc)){
+      setCell('grid4',pos[0],pos[1],'fail','💥');
+      showFB('fb1','warn','Ой, перешкода або край поля! Спробуємо інший маршрут.');
+      st.run4=false; return;
+    }
+    pos=[nr,nc]; setCell('grid4',nr,nc,'anim','🤖'); syncClient(); await sleep(260);
+    if(nr===G4.batt[0]&&nc===G4.batt[1]){
+      setCell('grid4',nr,nc,'done','🎉');
+      if(!st.alg1Done){ st.sc.alg1 = score3(st.att.alg1); st.alg1Done = true; }
+      showFB('fb1','ok','⚡ Супер! Робот дістався до батареї!');
+      st.run4=false; return;
+    }
+  }
+  showFB('fb1','warn','Робот зупинився раніше — додай ще команди.');
+  st.run4=false;
+}
+
+const ROT_O=[[1,0,0,0],[1,0,0,0],[1,1,1,0],[0,0,0,0]];
+const ROT_OPTS=[
+  {l:'Варіант А',g:[[0,1,1,1],[0,1,0,0],[0,1,0,0],[0,0,0,0]],ok:true},
+  {l:'Варіант Б',g:[[0,0,0,0],[0,0,0,1],[0,1,1,1],[0,0,0,0]],ok:false},
+  {l:'Варіант В',g:[[0,0,1,0],[0,0,1,0],[1,1,1,0],[0,0,0,0]],ok:false},
+  {l:'Варіант Г',g:[[0,1,0,0],[0,1,0,0],[1,1,1,0],[0,0,0,0]],ok:false}
+];
+function rgHTML(g,sz){ return `<div style="display:grid;grid-template-columns:repeat(4,${sz}px);gap:3px">${g.flat().map(v=>`<div style="width:${sz}px;height:${sz}px;border-radius:4px;background:${v?'#479FDE':'transparent'}"></div>`).join('')}</div>`; }
+function buildRot(){
+  document.getElementById('rotOrig').innerHTML = rgHTML(ROT_O, 34);
+  document.getElementById('rotOpts').innerHTML = ROT_OPTS.map((o,i)=>`<div class="cc" id="rot-${i}" onclick="pickRot(${i})"><strong>${o.l}</strong>${rgHTML(o.g,24)}</div>`).join('');
+}
+function pickRot(i){
+  if(st.rotDone) return;
+  st.att.sp1++;
+  if(ROT_OPTS[i].ok){
+    document.getElementById('rot-'+i).classList.add('ok');
+    st.sc.sp1 = score3(st.att.sp1); st.rotDone = true;
+    showFB('fb2','ok','✅ Правильно! Варіант А — точний поворот на 90°.');
+  } else {
+    showFB('fb2','warn','🤔 Уяви, що верхній край фігури перемістився праворуч. Спробуй ще!');
+  }
+}
+
+const COV_R=[
+  {id:'hero',l:'👁️ Добре видно головного героя',g:true},
+  {id:'title',l:'📝 Легко прочитати назву гри',g:true},
+  {id:'bal',l:'🎨 Гарний контраст і баланс',g:true},
+  {id:'busy',l:'🔀 Забагато дрібного тексту',g:false}
+];
+function buildCovers(){
+  document.getElementById('covGrid').innerHTML = `
+    <div class="cov ${st.covSel==='A'?'sel':''}" onclick="pickCov('A')"><svg viewBox="0 0 160 190"><rect width="160" height="190" fill="#1a1a2e"/><text x="8" y="16" font-size="7" fill="#ff6b6b" font-weight="700">КОСМІЧНА ЕКСПЕДИЦІЯ</text><text x="15" y="28" font-size="6" fill="#ffd93d">★ НОВА ГРА ★ PRO ★</text><text x="80" y="108" font-size="38" text-anchor="middle">🚀</text><text x="8" y="155" font-size="6.5" fill="#a8dadc">100+ рівнів · PvP · FREE</text></svg><div class="cov-lbl">Варіант А</div></div>
+    <div class="cov ${st.covSel==='B'?'sel':''}" onclick="pickCov('B')"><svg viewBox="0 0 160 190"><rect width="160" height="190" fill="#122466"/><circle cx="80" cy="82" r="46" fill="#1a3a8f" stroke="#4d7de8" stroke-width="3"/><text x="80" y="98" font-size="44" text-anchor="middle">👨‍🚀</text><rect x="10" y="138" width="140" height="36" rx="7" fill="#FEC830"/><text x="80" y="154" font-size="11" text-anchor="middle" font-weight="800" fill="#0d1b4b">КОСМІЧНА</text><text x="80" y="168" font-size="11" text-anchor="middle" font-weight="800" fill="#0d1b4b">ЕКСПЕДИЦІЯ</text></svg><div class="cov-lbl">Варіант Б</div></div>
+    <div class="cov ${st.covSel==='C'?'sel':''}" onclick="pickCov('C')"><svg viewBox="0 0 160 190"><rect width="160" height="190" fill="#0a0a14"/><text x="80" y="102" font-size="38" text-anchor="middle" opacity=".35">🚀</text><text x="80" y="28" font-size="9" text-anchor="middle" fill="#252540" font-weight="700">КОСМІЧНА ЕКСПЕДИЦІЯ</text></svg><div class="cov-lbl">Варіант В</div></div>`;
+  document.getElementById('covReasons').innerHTML = COV_R.map(r=>`<div class="chk-card ${st.covReasons.includes(r.id)?'chk':''}" onclick="togCovR('${r.id}')"><div class="chkb">${st.covReasons.includes(r.id)?'✓':''}</div>${r.l}</div>`).join('');
+}
+function pickCov(c){ st.covSel=c; document.getElementById('covReasonWrap').style.display='block'; buildCovers(); syncClient(); }
+function togCovR(id){ const i=st.covReasons.indexOf(id); if(i>-1)st.covReasons.splice(i,1); else st.covReasons.push(id); buildCovers(); syncClient(); }
+function scoreCovers(){
+  st.covDone=true;
+  const gCnt = st.covReasons.filter(id=>COV_R.find(x=>x.id===id)?.g).length;
+  const bad = st.covReasons.some(id=>!COV_R.find(x=>x.id===id)?.g);
+  st.sc.vis1 = (st.covSel==='B'&&gCnt>=2&&!bad)?3:(st.covSel==='B')?2:(gCnt>=1?1:0);
+}
+
+function buildBugSeq(){
+  document.getElementById('progSeq').innerHTML = PROG3.map((c,i)=>`<div class="prog-cmd ${st.bugFixed&&i===PROG3_ERR?'fixed':st.bugSelIdx===i?'sel-err':''}" id="pc-${i}" onclick="selBug(${i})">${st.bugFixed&&i===PROG3_ERR?ARR[PROG3_FIX]:ARR[c]}</div>`).join('');
+}
+function selBug(i){
+  if(st.bugFixed) return;
+  st.bugSelIdx=i; buildBugSeq();
+  document.getElementById('repWrap').style.display='block';
+  document.getElementById('repOpts').innerHTML = ['U','D','L','R'].filter(x=>x!==PROG3[i]).map(x=>`<button class="db" onclick="fixBug(${i},'${x}')">${ARR[x]}</button>`).join('');
+  syncClient();
+}
+function fixBug(i, cmd){
+  if(st.bugFixed) return;
+  st.att.alg2++;
+  if(i===PROG3_ERR && cmd===PROG3_FIX){
+    st.bugFixed=true; st.sc.alg2 = score3(st.att.alg2);
+    document.getElementById('repWrap').style.display='none';
+    buildBugSeq();
+    showFB('fb4','ok','✅ Помилку виправлено! Тепер робот дістанеться до батареї.');
+  } else {
+    showFB('fb4','warn','🤔 Ще не зовсім — перевір, на якому кроці робот повертає не туди.');
+  }
+}
+async function runBugAnim(){
+  if(st.bugRunning) return; st.bugRunning=true;
+  buildGrid('grid3',GT3.robot,GT3.batt,GT3.walls);
+  let pos=[...GT3.robot];
+  for(let i=0;i<PROG3.length;i++){
+    const el=document.getElementById('pc-'+i); if(el)el.classList.add('running');
+    setCell('grid3',pos[0],pos[1],'','');
+    const [nr,nc]=mv(pos, st.bugFixed&&i===PROG3_ERR?PROG3_FIX:PROG3[i]);
+    if(nr<1||nr>4||nc<1||nc>4||GT3.walls.some(w=>w[0]===nr&&w[1]===nc)){
+      setCell('grid3',pos[0],pos[1],'fail','💥');
+      showFB('fb4','warn','🔍 Ось тут помилка! Натисни на цю команду.');
+      st.bugRunning=false; return;
+    }
+    pos=[nr,nc]; setCell('grid3',nr,nc,'anim','🤖'); syncClient(); await sleep(320);
+    if(el)el.classList.remove('running');
+  }
+  st.bugRunning=false;
+}
+
+const STYLE_IT=[
+  {id:'h',em:'🏚️',l:'Будиночок на дереві',w:false},{id:'m',em:'🍄',l:'Сяючий гриб',w:false},
+  {id:'c',em:'💎',l:'Кристалічний ліхтар',w:false},{id:'b',em:'🌉',l:'Місток',w:false},
+  {id:'d',em:'🤖',l:'Металевий дрон',w:true}
+];
+function buildStyle(){
+  document.getElementById('styleGrid').innerHTML = STYLE_IT.map((x,i)=>`<div class="cc ${st.styleDone&&x.w?'ok':''}" onclick="pickStyle(${i})"><span class="ic">${x.em}</span><span>${x.l}</span></div>`).join('');
+}
+function pickStyle(i){
+  if(st.styleDone) return;
+  st.att.vis2++;
+  if(STYLE_IT[i].w){
+    st.styleDone=true; st.sc.vis2 = score3(st.att.vis2); buildStyle();
+    showFB('fb5','ok','✅ Точно! Металевий дрон — це інший стиль.');
+  } else {
+    showFB('fb5','warn','🤔 Цей елемент пасує до казкового лісу. Шукай щось технологічне!');
+  }
+}
+
+const CHASM_IT=[
+  {id:'br',em:'🧱',l:'Міст із блоків',ok:true},{id:'jp',em:'🚀',l:'Реактивний ранець',ok:true},
+  {id:'rp',em:'🪢',l:'Мотузка',ok:true},{id:'tp',em:'🌀',l:'Телепорт',ok:true},
+  {id:'fl',em:'🔦',l:'Ліхтарик',ok:false},{id:'hp',em:'🎧',l:'Навушники',ok:false},
+  {id:'mp',em:'🗺️',l:'Карта',ok:false},{id:'pl',em:'🛏️',l:'Подушка',ok:false}
+];
+function buildChasm(){
+  document.getElementById('chasmCnt').textContent = `Обрано: ${st.chasmSel.length} / 3`;
+  document.getElementById('chasmGrid').innerHTML = CHASM_IT.map(x=>`<div class="cc ${st.chasmSel.includes(x.id)?'sel':''}" onclick="togChasm('${x.id}')"><span class="ic">${x.em}</span><span>${x.l}</span></div>`).join('');
+}
+function togChasm(id){
+  const i=st.chasmSel.indexOf(id);
+  if(i>-1) st.chasmSel.splice(i,1);
+  else if(st.chasmSel.length<3) st.chasmSel.push(id);
+  buildChasm(); syncClient();
+}
+function scoreChasm(){
+  st.chasmDone=true;
+  const g = st.chasmSel.filter(id=>CHASM_IT.find(x=>x.id===id)?.ok).length;
+  st.sc.cr1 = g>=3?3:g===2?2:g===1?1:0;
+}
+
+function buildInterests(){
+  const all = [
+    {k:'scratch', em:'🐱', l:'Мультфільми та ігри з блоків', ages:[8], devs:['pc','buy','tablet']},
+    {k:'minecraft', em:'⛏️', l:'Світи та механізми у Minecraft', ages:[8,9,10], devs:['pc','buy','tablet']},
+    {k:'roblox', em:'🕹️', l:'Власні ігри та оббі у Roblox', ages:[8,9,10], devs:['pc','buy']},
+    {k:'art', em:'🎨', l:'Персонажів та ілюстрації', ages:[8,9,10], devs:['pc','buy','tablet']},
+    {k:'design', em:'✨', l:'Дизайн, постери та стиль', ages:[10], devs:['pc','buy']},
+    {k:'frontend', em:'🌐', l:'Власний сайт в інтернеті', ages:[10], devs:['pc','buy']},
+    {k:'ai', em:'🤖', l:'Проєкти зі штучним інтелектом', ages:[10], devs:['pc','buy','tablet']}
+  ];
+  const avail = all.filter(x => x.ages.includes(st.age) && x.devs.includes(st.device));
+  document.getElementById('intGrid').innerHTML = avail.map(x=>`<div class="cc ${st.interest===x.k?'sel':''}" onclick="pickInt('${x.k}')"><span class="ic">${x.em}</span><span>${x.l}</span></div>`).join('');
+}
+function pickInt(k){ st.interest=k; buildInterests(); const f=document.getElementById('fb7'); if(f)f.className='fb'; syncClient(); }
+
+/* ═══════════════════════════════════════════════════════════
+   SCORING & COURSE LOGIC
+═══════════════════════════════════════════════════════════ */
+const COURSE_META = {
+  scratch:  { clean:'Scratch', crm:'Scratch (7–8 років)', desc:"М'який старт у програмуванні через мультфільми, анімовані історії та прості ігри." },
+  minecraft:{ clean:'Minecraft', crm:()=> st.age<=8?'Minecraft Kids (8 років)':'Minecraft Junior (9–11 років)', desc:'Розвиток логіки, просторового мислення та основ програмування через створення власних світів у Minecraft.' },
+  roblox:   { clean:'Roblox', crm:'Roblox Kids (8–10 років)', desc:'Перехід від гри до створення власних 3D-світів, оббі та ігрових механік у Roblox Studio.' },
+  art:      {
+    clean:()=> st.artDevice==='ipad' ? 'Малювання Procreate' : st.artDevice==='android' ? 'Малювання Sketchbook' : 'Малювання (оберіть планшет)',
+    crm:()=> st.artDevice ? `${st.artDevice==='ipad'?'Procreate':'Sketchbook'} ${st.age<=9?'Kids (8–9)':'Jun (10–12)'}` : 'Малювання (уточніть планшет)',
+    desc:'Розвиток візуального мислення та художнього смаку через створення персонажів та ілюстрацій.'
+  },
+  design:   { clean:'Дизайн', crm:'Design Junior (10–12 років)', desc:'Створення власного стилю, обкладинок, оформлення соцмереж та першого сайту-портфоліо.' },
+  frontend: { clean:'Frontend', crm:'Frontend Junior (10–12 років)', desc:'Створення справжніх вебсайтів: від структури сторінки до інтерактивних елементів.' },
+  ai:       { clean:'AI Creator', crm:'AI Creator (10–15 років)', desc:'Створення зображень, відео та креативних digital-проєктів за допомогою сучасних AI-інструментів.' }
+};
+
+function getCourseTitle(k, isCrm) {
+  const m = COURSE_META[k] || COURSE_META.minecraft;
+  const v = isCrm ? m.crm : m.clean;
+  return typeof v === 'function' ? v() : v;
+}
+
+function calcResults() {
+  const algo = Math.round(((st.sc.alg1 + st.sc.alg2) / 6) * 100);
+  const spat = Math.round((st.sc.sp1 / 3) * 100);
+  const vis  = Math.round(((st.sc.vis1 + st.sc.vis2) / 6) * 100);
+  const cre  = Math.round((st.sc.cr1 / 3) * 100);
+  const it   = Math.round(algo * 0.65 + spat * 0.35);
+  const art  = Math.round(vis * 0.60 + cre * 0.40);
+  st.pct = { algo, spat, vis, cre, it, art };
+
+  const totalTags = st.tags.err + st.tags.hint + st.tags.focus + st.tags.shy;
+  st.softOn = totalTags >= 2;
+
+  st.conflictType = 'ok';
+  st.softStartMode = false;
+
+  if (st.interest === 'roblox' && it < 50) {
+    st.mainKey = st.age === 8 ? 'scratch' : 'minecraft';
+    st.conflictType = st.age === 8 ? 'shift_scratch' : 'shift_mc';
+    st.softStartMode = true;
+  } else if (st.interest === 'frontend' && it < 50) {
+    st.mainKey = 'minecraft';
+    st.conflictType = 'shift_mc';
+    st.softStartMode = true;
+  } else if (st.interest === 'minecraft' && it < 40) {
+    if (st.age === 8) {
+      st.mainKey = 'scratch';
+      st.conflictType = 'shift_scratch';
+      st.softStartMode = true;
+    } else {
+      st.mainKey = 'minecraft';
+      st.conflictType = 'soft_mc';
+      st.softStartMode = true;
+    }
+  } else {
+    st.mainKey = st.interest || (st.age === 8 ? 'scratch' : 'minecraft');
+    if (['minecraft','roblox','frontend'].includes(st.mainKey) && it < 40) st.softStartMode = true;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER FINAL MIK & LIVE CLIENT PREVIEW
+═══════════════════════════════════════════════════════════ */
+function renderFinalMik() {
+  document.getElementById('crmBadge').textContent = 'CRM: ' + getCourseTitle(st.mainKey, true);
+  const sp = document.getElementById('clientStatusPill');
+  sp.className = 'status-pill ' + (st.revealed ? 'shown' : 'wait');
+  sp.textContent = st.revealed ? '✅ Результат відкрито клієнту' : '⏳ Клієнт на екрані очікування';
+  document.getElementById('btnReveal').textContent = st.revealed ? '🔄 Оновити екран клієнта' : '🚀 Показати результат клієнту';
+
+  const bars = [
+    { l:'🧩 Алгоритміка', v:st.pct.algo, c:'#2E43A4' },
+    { l:'🔄 Простір', v:st.pct.spat, c:'#653CD9' },
+    { l:'🎨 Візуал', v:st.pct.vis, c:'#E58845' },
+    { l:'💡 Креатив', v:st.pct.cre, c:'#70A828' }
+  ];
+  document.getElementById('mikBars').innerHTML = bars.map(b=>`
+    <div class="mm-item">
+      <div class="mm-top"><span>${b.l}</span><span>${b.v}%</span></div>
+      <div class="mm-tr"><div class="mm-fi" style="width:${b.v}%;background:${b.c}"></div></div>
+    </div>`).join('');
+
+  document.getElementById('mikTotals').innerHTML = `
+    <div class="mt-card it"><span class="l">🎮 IT-готовність</span><span class="v">${st.pct.it}%</span></div>
+    <div class="mt-card art"><span class="l">🎨 Творчий профіль</span><span class="v">${st.pct.art}%</span></div>`;
+
+  const artBox = document.getElementById('artDeviceBox');
+  artBox.style.display = st.mainKey === 'art' ? 'block' : 'none';
+  document.getElementById('art-ipad').classList.toggle('sel', st.artDevice === 'ipad');
+  document.getElementById('art-android').classList.toggle('sel', st.artDevice === 'android');
+
+  let adv = '';
+  if (st.conflictType === 'soft_mc') {
+    adv = `<div class="alert-box warn"><strong>⚠️ М'який старт (розбіжність інтересу та логіки):</strong><br>
+      ${st.name} хоче <b>Minecraft</b>, але IT-готовність на старті низька (${st.pct.it}%), зате творчий профіль — ${st.pct.art}%.<br>
+      1. Не відмовляємо від Minecraft — робимо акцент на творчому будівництві.<br>
+      2. <b>Обов'язково проговоріть батькам</b> пройти безкоштовний курс <b>«Комп'ютерна грамотність: впевнений старт»</b> ДО першого уроку.</div>`;
+  } else if (st.conflictType === 'shift_mc' || st.conflictType === 'shift_scratch') {
+    const target = getCourseTitle(st.mainKey, false);
+    adv = `<div class="alert-box warn"><strong>⚠️ М'який перехід на ${target}:</strong><br>
+      Є інтерес до складнішого курсу, але IT-готовність зараз ${st.pct.it}%. Пропонуємо <b>${target}</b> як комфортний перший крок + обов'язково проговоріть пройти <b>«Комп'ютерну грамотність»</b> до старту.</div>`;
+  } else {
+    adv = `<div class="alert-box ok"><strong>✅ Гармонійний вибір: ${getCourseTitle(st.mainKey, false)}</strong><br>
+      Інтерес ${declineFirstName(st.name)} та результати діагностики чудово збігаються. Безкоштовний курс «Комп'ютерна грамотність» додано внизу як подарунок до навчання.</div>`;
+  }
+  document.getElementById('mikAdviceBox').innerHTML = adv;
+
+  const totalTags = st.tags.err + st.tags.hint + st.tags.focus + st.tags.shy;
+  document.getElementById('softToggleRow').classList.toggle('on', st.softOn);
+  document.getElementById('softChk').textContent = st.softOn ? '✓' : '';
+  document.getElementById('softToggleSub').textContent = `Відмічено тегів за сесію: ${totalTags} ${totalTags>=2?'(увімкнено автоматично)':'(можна увімкнути вручну)'}`;
+
+  document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML(true);
+}
+
+function setArtDevice(d) {
+  st.artDevice = d;
+  document.getElementById('errArtDevice').classList.remove('on');
+  document.getElementById('artDeviceBox').classList.remove('shake');
+  renderFinalMik();
+  if (st.revealed) { syncClient(); syncToSheet(); }
+}
+function toggleSoftSkills() {
+  st.softOn = !st.softOn;
+  renderFinalMik();
+  if (st.revealed) { syncClient(); syncToSheet(); }
+}
+function revealToClient() {
+  if (!checkArtDeviceSelected()) return;
+  st.revealed = true;
+  renderFinalMik();
+  syncClient();
+  syncToSheet();
+}
+function openDemoPractice() {
+  if (!checkArtDeviceSelected()) return;
+  alert(`Відкриваємо веб-демо практику для курсу «${getCourseTitle(st.mainKey, false)}».\n(Сюди підставимо пряме посилання на ваш веб-симулятор).`);
+}
+
+function lvlMeta(p) {
+  if (p >= 70) return { lbl:'Високий рівень', cls:'hi', w:p };
+  if (p >= 40) return { lbl:'Базовий рівень', cls:'mid', w:Math.max(p, 42) };
+  return { lbl:'Початковий (старт з нуля)', cls:'low', w:24 };
+}
+
+function buildClientProfileHTML(showNextBanner) {
+  const cTitle = getCourseTitle(st.mainKey, false);
+  const cDesc = (COURSE_META[st.mainKey] || COURSE_META.minecraft).desc;
+  const genFirst = declineFirstName(st.name);
+  const pron = gForm('він', 'вона');
+  const pronDat = gForm('йому', 'їй');
+  const ready = gForm('готовий', 'готова');
+  const coped = gForm('впорався', 'впоралась');
+  const showed = gForm('проявив', 'проявила');
+  const felt = gForm('почувався', 'почувалась');
+
+  const skills = [
+    { l:'🧩 Алгоритмічне мислення', p:st.pct.algo, c:'#2E43A4' },
+    { l:'🔄 Просторове мислення', p:st.pct.spat, c:'#653CD9' },
+    { l:'🎨 Візуальне мислення', p:st.pct.vis, c:'#E58845' },
+    { l:'💡 Креативне мислення', p:st.pct.cre, c:'#70A828' }
+  ];
+  const strongBadges = skills.filter(s => s.p >= 65).slice(0, 3);
+
+  let summary = '';
+  if (st.conflictType === 'soft_mc') {
+    summary = `${st.name} ${showed} яскравий творчий потенціал та щирий інтерес до Minecraft. На курсі ${pron} розкриє свою уяву через створення власних світів, а логіку й алгоритми ми м'яко підтягнемо з нуля.`;
+  } else if (st.conflictType === 'shift_mc' || st.conflictType === 'shift_scratch') {
+    summary = `${st.name} має класний інтерес до створення ігор. Щоб старт був легким і надихаючим, найкраще почати з ${cTitle} — це дасть ${pronDat} впевнену базу для подальшого росту.`;
+  } else {
+    summary = `${st.name} ${ready} перетворити свої захоплення на реальні digital-навички! Під час квесту ${pron} впевнено ${coped} із завданнями, тому курс ${cTitle} стане чудовим стартом.`;
+  }
+
+  const whys = [
+    `Відповідає віку (${st.age} років) та поточному рівню підготовки`,
+    `Спирається на щирий інтерес ${genFirst} — це головний драйвер мотивації`,
+    `Дає перші видимі проєкти вже на старті навчання`
+  ];
+
+  let softReasons = [];
+  if (st.tags.err > 0) softReasons.push('спокійніше ставитися до помилок');
+  if (st.tags.hint > 0) softReasons.push('впевненіше приймати рішення');
+  if (st.tags.focus > 0) softReasons.push('краще тримати фокус');
+  if (st.tags.shy > 0) softReasons.push('вільніше спілкуватися');
+  const softText = softReasons.length
+    ? `Під час квесту ми помітили зони росту: <b>${softReasons.join(', ')}</b>. Рекомендуємо доповнити навчання <b>«Курсом життєвих навичок»</b>, щоб ${st.name} ${felt} ще впевненіше.`
+    : `Рекомендуємо доповнити навчання <b>«Курсом життєвих навичок»</b> — для розвитку впевненості, самостійності та легкої роботи в команді.`;
+
+  const compBlock = st.softStartMode
+    ? `<div class="cp-comp urgent"><h3>🚀 Рекомендований крок перед стартом (безкоштовно в LMS)</h3><p><b>«Комп'ютерна грамотність: впевнений старт»</b> (8 коротких відеоуроків). Щоб ${st.name} ${felt} впевнено вже з першого заняття, ми наполегливо рекомендуємо пройти цей підготовчий курс до початку основної програми.</p></div>`
+    : `<div class="cp-comp"><h3>🎁 Подарунок до навчання: «Комп'ютерна грамотність: впевнений старт»</h3><p>Безкоштовний асинхронний курс у LMS (8 коротких уроків), який доступний усім нашим учням — допоможе ${pronDat} ще легше орієнтуватися в браузері, Google Meet та на навчальній платформі.</p></div>`;
+
+  const nextBanner = showNextBanner ? `
+    <div class="cp-next no-print">
+      <div class="cp-next-steps">
+        <span class="step-done">✅ 1. Діагностика</span>
+        <span class="step-arr">→</span>
+        <span class="step-now">🚀 2. Практика (зараз!)</span>
+      </div>
+      <div class="cp-next-txt">
+        <strong>🎮 Етап 1 пройдено! Час спробувати на практиці</strong>
+        <span>Зараз ми перейдемо до практичної частини, де ${st.name} спробує себе у напрямі <b>${cTitle}</b> та зробить свій перший крок у створенні проєкту!</span>
+      </div>
+    </div>` : '';
+
+  return `<div class="cp-wrap">
+    <div class="cp-hero">
+      <div>
+        <div class="cp-hero-tag">Результат діагностики GoITeens</div>
+        <h1>Digital-профіль ${fullGenitiveName()}</h1>
+        <div class="cp-hero-meta">${st.age} років · ${st.date}</div>
+      </div>
+      <div class="cp-badges">
+        ${strongBadges.length ? strongBadges.map(b=>`<span class="cp-badge">${b.l}</span>`).join('') : '<span class="cp-badge">✨ Збалансований старт</span>'}
+      </div>
+    </div>
+
+    <div class="cp-main-grid">
+      <div class="cp-box">
+        <h3>📊 Рівень навичок за підсумками квесту</h3>
+        ${skills.map(s=>{
+          const m = lvlMeta(s.p);
+          return `<div class="cp-skill">
+            <div class="cp-skill-top"><span>${s.l}</span><span class="lvl-pill ${m.cls}">${m.lbl}</span></div>
+            <div class="cp-bar"><div class="cp-bar-f" style="width:${m.w}%;background:${s.c}"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="cp-course">
+        <div class="cp-course-badge">Рекомендований основний курс</div>
+        <h2>${cTitle}</h2>
+        <p class="cp-course-desc">${cDesc}</p>
+        <div class="cp-why">${whys.map(w=>`<div class="cp-why-item">${w}</div>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="cp-summary"><strong>💬 Короткий висновок:</strong>${summary}</div>
+
+    <div class="cp-bottom-grid ${st.softOn?'':'single'}">
+      ${st.softOn ? `<div class="cp-soft"><h3>✨ Курс життєвих навичок</h3><p>${softText}</p></div>` : ''}
+      ${compBlock}
+    </div>
+    ${nextBanner}
+  </div>`;
+}
+
+function savePDF() {
+  if (st.slide === 8 && !checkArtDeviceSelected()) return;
+  const orig = document.title;
+  document.title = `GoITeens — Профіль ${st.name} ${st.surname}`;
+  document.getElementById('print-root').innerHTML = buildClientProfileHTML(false);
+  window.print();
+  setTimeout(() => { document.title = orig; }, 1500);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INIT: CHECK SMART LINK (?pdf=...) OR LOAD SAVED MIK NAME
+═══════════════════════════════════════════════════════════ */
+(function initApp() {
+  const params = new URLSearchParams(window.location.search);
+  const pdfParam = params.get('pdf');
+  if (pdfParam) {
+    try {
+      const d = decodePdfState(pdfParam);
+      st.name = d.n || '';
+      st.surname = d.s || '';
+      st.age = d.a || 9;
+      st.gender = d.g || 'f';
+      st.date = d.d || st.date;
+      st.pct = d.p || st.pct;
+      st.mainKey = d.k || 'minecraft';
+      st.artDevice = d.ad || 'ipad';
+      st.softOn = !!d.so;
+      st.softStartMode = !!d.ss;
+      st.conflictType = d.ct || 'ok';
+      st.tags = d.t || { err:0, hint:0, focus:0, shy:0 };
+
+      document.getElementById('topbarTitle').textContent = 'Архів профілю';
+      document.getElementById('topbarActions').style.display = 'none';
+      document.getElementById('archiveProfileBody').innerHTML = buildClientProfileHTML(false);
+      showState('st-archive');
+      return;
+    } catch (e) {
+      console.error('Invalid PDF link', e);
+    }
+  }
+  try {
+    const savedMik = localStorage.getItem('goiteens_mik_name');
+    if (savedMik) document.getElementById('inMik').value = savedMik;
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
